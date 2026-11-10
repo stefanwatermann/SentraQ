@@ -4,6 +4,7 @@
 // Licensed under the GPL 3.0 license. See LICENSE file in the project root for details.
 // #######################################################################################
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
 using SentraqCommon.Context;
 using SentraqCommon.Services;
 using SentraqModels.Data;
@@ -12,7 +13,7 @@ using SentraqModels.Mqtt;
 namespace SentraqController.MessageHandler.Handler;
 
 public class AlertMessageHandler(
-    DatabaseContext dbContext,
+    IDbContextFactory<DatabaseContext> dbContextFactory,
     SettingService settings,
     CacheService cacheService,
     ILogger<AlertMessageHandler> logger) : IMessageHandler
@@ -36,6 +37,8 @@ public class AlertMessageHandler(
             return;
         }
 
+        using var dbContext = dbContextFactory.CreateDbContext();
+        
         var activeAlert = dbContext
             .Alerts
             .FirstOrDefault(a => a.StationUid == currentStationUid && a.IsActive == "Y");

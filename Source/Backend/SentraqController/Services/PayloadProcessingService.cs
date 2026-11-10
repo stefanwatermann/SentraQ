@@ -5,6 +5,7 @@
 // #######################################################################################
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
 using SentraqCommon.Context;
 using SentraqCommon.Converters;
 using SentraqCommon.MqttMessageBuilder;
@@ -22,7 +23,7 @@ public class PayloadProcessingService(
     CacheService cacheService,
     SettingService settings,
     MessageHandlerFactory messageHandlerFactory,
-    DatabaseContext dbContext,
+    IDbContextFactory<DatabaseContext> dbContextFactory,
     MqttMessageBuilderFactory mqttMessageBuilderFactory,
     MqttMessageSender mqttMessageSender
 )
@@ -69,6 +70,7 @@ public class PayloadProcessingService(
     {
         try
         {
+            using var dbContext = dbContextFactory.CreateDbContext();
             logger.LogDebug("dbContextId={ctxid}, hid={hid}", dbContext.ContextId, payload.Hid);
             dbContext.Add(EventDataMapper.Map(payload));
             dbContext.SaveChanges(true);

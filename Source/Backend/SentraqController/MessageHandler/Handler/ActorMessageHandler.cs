@@ -4,6 +4,7 @@
 // Licensed under the GPL 3.0 license. See LICENSE file in the project root for details.
 // #######################################################################################
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
 using SentraqCommon.Context;
 using SentraqCommon.Services;
 using SentraqModels.Data;
@@ -19,7 +20,7 @@ namespace SentraqController.MessageHandler.Handler;
 /// <param name="cacheService"></param>
 /// <param name="logger"></param>
 public class ActorMessageHandler(
-    DatabaseContext dbContext,
+    IDbContextFactory<DatabaseContext> dbContextFactory,
     CacheService cacheService,
     LogService logService,
     ILogger<ActorMessageHandler> logger) : IMessageHandler
@@ -42,12 +43,11 @@ public class ActorMessageHandler(
     // In der Tabelle Counter muss für den Actor eine Zeile mit der HardwareId vorhanden sein.
     private void HandleCounter(MqttPayload payload)
     {
+        using var dbContext = dbContextFactory.CreateDbContext();
+        
         var counter = dbContext
             .Counters
             .First(c => c.HardwareId == payload.Hid);
-        
-        // ensure that latest counter status has been loaded
-        dbContext.Entry(counter).Reload();
         
         logger.LogDebug("reloaded Counter={counter}", JsonSerializer.Serialize(counter));
 
