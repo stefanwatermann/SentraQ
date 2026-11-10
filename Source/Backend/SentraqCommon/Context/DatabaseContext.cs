@@ -11,39 +11,11 @@ namespace SentraqCommon.Context;
 
 public class DatabaseContext : DbContext
 {
-    // ##### DbContext Profiling ##### 
-    private static int _created;
-    private static int _disposed;
-    public static int Created => Volatile.Read(ref _created);
-    public static int Disposed => Volatile.Read(ref _disposed);
-    public static int NotDisposed => Created - Disposed;
-    // ##### DbContext Profiling ##### 
-    
     public DatabaseContext(DbContextOptions<DatabaseContext> options) : base(options)
     {
-        // ##### DbContext Profiling ##### 
-        Interlocked.Increment(ref _created);
-        Console.WriteLine($"Created: {Created}, Disposed: {Disposed}, NotDisposed: {NotDisposed}");
-        // ##### DbContext Profiling ##### 
-        
         AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
         AppContext.SetSwitch("Npgsql.DisableDateTimeInfinityConversions", true);
     }
-
-    // ##### DbContext Profiling ##### 
-    public override void Dispose()
-    {
-        Interlocked.Increment(ref _disposed);
-        Console.WriteLine($"Created: {Created}, Disposed: {Disposed}, NotDisposed: {NotDisposed}");
-        base.Dispose();
-    }
-    public override async ValueTask DisposeAsync()
-    {
-        Interlocked.Increment(ref _disposed);
-        Console.WriteLine($"Created: {Created}, Disposed: {Disposed}, NotDisposed: {NotDisposed}");
-        await base.DisposeAsync();
-    }
-    // ##### DbContext Profiling ##### 
     
     public DbSet<EventData> EventData { get; init; }
     public DbSet<Station> Stations { get; init; }
