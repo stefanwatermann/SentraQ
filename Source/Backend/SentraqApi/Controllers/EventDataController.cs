@@ -1,3 +1,8 @@
+// #######################################################################################
+// Sentraq Plattform
+// Copyright (c) 2026, Stefan Watermann, Watermann IT, Germany (www.watermann-it.de)
+// Licensed under the GPL 3.0 license. See LICENSE file in the project root for details.
+// #######################################################################################
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -83,7 +88,7 @@ public class EventDataController(
             .ThenByDescending(e => e.Received)
             .Select(e => EventDataMapper.Map(e));
         
-        logService.SaveInfo(LogService.Event.DataExportRequested, $"{changedBy.Sanitize(10)} exported {eventData.Count()} rows for {exportInfo}");
+        logService.AddInfo(LogService.Event.DataExportRequested, $"{changedBy.Sanitize(10)} exported {eventData.Count()} rows for {exportInfo}");
         
         return eventData;
     }

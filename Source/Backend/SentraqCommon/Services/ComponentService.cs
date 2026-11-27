@@ -18,37 +18,52 @@ namespace SentraqCommon.Services;
 /// <param name="mqttMessageSender"></param>
 /// <param name="mqttMessageBuilderFactory"></param>
 /// <param name="userService"></param>
-/// <param name="dbContext"></param>
 public class ComponentService(
     LogService logService,
     MqttMessageSender mqttMessageSender,
     MqttMessageBuilderFactory mqttMessageBuilderFactory,
     UserService userService,
-    DatabaseContext dbContext)
+    IDbContextFactory<DatabaseContext> dbContextFactory)
 {
+    public IEnumerable<ComponentView> GetComponentsView(string stationUid)
+    {
+        using var dbContext = dbContextFactory.CreateDbContext();
+        
+        var components = dbContext
+            .ComponentsView
+            .Include(c => c.Station)
+            .Where(c => c.Station.Uid == stationUid)
+            .OrderBy(c => c.DisplayOrder)
+            .ToList();
+        
+        return components;
+    }
+    
     public void SendValue(string hardwareId, string? value, string changedBy)
     {
         var component = GetComponentByUid(hardwareId);
-        
+
         if (component == null)
             throw new Exception($"Component with uid '{hardwareId}' not found");
 
         // create message for the target component
         var messageBuilder = mqttMessageBuilderFactory.CreateMessageBuilder(component.Station.StationControllerType);
         var payload = messageBuilder.CreatePayloadFor(component, value);
-        
+
         // send data to component
         mqttMessageSender.SendAsync(payload, component.Station.Uid);
-        
+
         logService.Add(
-            LogService.Event.ComponentValueSet, 
-            LogService.Severity.Info, 
+            LogService.Event.ComponentValueSet,
+            LogService.Severity.Info,
             $"Component '{hardwareId}' has been set to {value} by user {changedBy}");
     }
-    
+
     public void WriteComponent(Component component, string changedBy)
     {
         userService.ThrowWhenChangedByUserNotAdmin(changedBy);
+
+        using var dbContext = dbContextFactory.CreateDbContext();
 
         var existing = dbContext
             .Components
@@ -75,27 +90,34 @@ public class ComponentService(
             dbContext.Add(component);
         }
 
-        logService.AddInfoNoSave(LogService.Event.ComponentChanged, $"Component {component.ShortName} ({component.HardwareId}) changed by {changedBy}.");
         dbContext.SaveChanges();
+        
+        logService.AddInfo(LogService.Event.ComponentChanged,
+            $"Component {component.ShortName} ({component.HardwareId}) modified by {changedBy}.");
     }
 
     public void RemoveComponent(string hardwareId, string changedBy)
     {
         userService.ThrowWhenChangedByUserNotAdmin(changedBy);
 
+        using var dbContext = dbContextFactory.CreateDbContext();
+
         var component = dbContext
-                          .Components
-                          .SingleOrDefault(c => c.HardwareId == hardwareId) ??
-                      throw new KeyNotFoundException($"Component {hardwareId} not found.");
+                            .Components
+                            .SingleOrDefault(c => c.HardwareId == hardwareId) ??
+                        throw new KeyNotFoundException($"Component {hardwareId} not found.");
 
         component.Removed = true;
-        
-        logService.AddInfoNoSave(LogService.Event.ComponentRemoved, $"Component {component.ShortName} ({component.HardwareId}) removed by {changedBy}.");
+
         dbContext.SaveChanges();
+        
+        logService.AddInfo(LogService.Event.ComponentRemoved,
+            $"Component {component.ShortName} ({component.HardwareId}) removed by {changedBy}.");
     }
-    
+
     private Component? GetComponentByUid(string uid)
     {
+        using var dbContext = dbContextFactory.CreateDbContext();
         return dbContext
             .Components
             .Include(c => c.Station)

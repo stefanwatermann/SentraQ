@@ -3,6 +3,8 @@
 // Copyright (c) 2026, Stefan Watermann, Watermann IT, Germany (www.watermann-it.de)
 // Licensed under the GPL 3.0 license. See LICENSE file in the project root for details.
 // #######################################################################################
+
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using SentraqCommon.Context;
 using SentraqCommon.Extensions;
@@ -16,10 +18,9 @@ namespace SentraqCommon.Services;
 /// by regular dotnet logging and not written into the Log table.
 /// </summary>
 /// <param name="logger"></param>
-/// <param name="dbContext"></param>
 public class LogService(
     ILogger<LogService> logger,
-    DatabaseContext dbContext)
+    IDbContextFactory<DatabaseContext> dbContextFactory)
 {
     public enum Severity
     {
@@ -50,14 +51,33 @@ public class LogService(
         CounterChanged,
         CounterRemoved
     }
-
-    public void SaveInfo(Event evt, string msg = "")
+    
+    public IEnumerable<Log> GetLast100()
     {
-        Add(evt, Severity.Info, msg);
-        dbContext.SaveChanges();
+        using var dbContext = dbContextFactory.CreateDbContext();
+        var logs = dbContext
+            .Logs
+            .AsNoTracking()
+            .OrderByDescending(e => e.Id)
+            .Take(100)
+            .ToList();
+        return logs;
     }
     
-    public void AddInfoNoSave(Event evt, string msg = "")
+    public IEnumerable<Log> GetLast100(string filter)
+    {
+        using var dbContext = dbContextFactory.CreateDbContext();
+        var logs = dbContext
+            .Logs
+            .FromSql($"SELECT * FROM public.\"Log\" WHERE \"Event\" like {filter}")
+            .AsNoTracking()
+            .OrderByDescending(e => e.Id)
+            .Take(100)
+            .ToList();
+        return logs;
+    }
+    
+    public void AddInfo(Event evt, string msg = "")
     {
         Add(evt, Severity.Info, msg);
     }
@@ -74,18 +94,20 @@ public class LogService(
             Message = safeMsg
         };
         
+        using var dbContext = dbContextFactory.CreateDbContext();
         dbContext.Logs.Add(log);
+        dbContext.SaveChanges();
         
         logger.LogInformation("LogService: message added: {evt}, {msg}", evt, safeMsg);
     }
 
-    private string TranslateSeverity(Severity severity)
+    private static string TranslateSeverity(Severity severity)
     {
         var s = Enum.GetName(severity) ?? string.Empty;
         return s[0].ToString();
     }
 
-    private string TranslateEvent(Event evt)
+    private static string TranslateEvent(Event evt)
     {
         var elems = Enum.GetName(evt).SplitCamelCase();
         if (elems.Length > 2)

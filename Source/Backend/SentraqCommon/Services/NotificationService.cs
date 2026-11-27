@@ -3,6 +3,8 @@
 // Copyright (c) 2026, Stefan Watermann, Watermann IT, Germany (www.watermann-it.de)
 // Licensed under the GPL 3.0 license. See LICENSE file in the project root for details.
 // #######################################################################################
+
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using SentraqCommon.Context;
 using SentraqModels.Data;
@@ -20,17 +22,18 @@ namespace SentraqCommon.Services;
 /// <param name="settings"></param>
 /// <param name="cacheService"></param>
 /// <param name="mailService"></param>
-/// <param name="dbContext"></param>
 public class NotificationService(
     ILogger<NotificationService> logger,
     LogService logService,
     SettingService settings,
     CacheService cacheService,
     MailService mailService,
-    DatabaseContext dbContext)
+    IDbContextFactory<DatabaseContext> dbContextFactory)
 {
     public void CheckAndSendNotifications()
     {
+        using var dbContext = dbContextFactory.CreateDbContext();
+        
         var activeAlerts = dbContext
             .Alerts
             .Where(a => a.IsActive == "Y")
@@ -42,6 +45,8 @@ public class NotificationService(
     
     private void SendAlertIfNeeded(Alert alert)
     {
+        using var dbContext = dbContextFactory.CreateDbContext();
+        
         dbContext.Entry<Alert>(alert).Reload();
         
         var station = dbContext
@@ -79,7 +84,7 @@ public class NotificationService(
                     SendAlertMailAsync(alert, station, componentsWithFaults);
                     alert.MailSendAt = DateTime.Now;
                     
-                    logService.AddInfoNoSave(
+                    logService.AddInfo(
                         LogService.Event.AlertAction,
                         $"E-Mail for alert #{alert.Id} and station {station.ShortName} ({station.Uid}) sent to {station.AlertReceiverEmailAddresses}");
                     

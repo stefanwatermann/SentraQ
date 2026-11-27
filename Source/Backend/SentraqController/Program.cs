@@ -15,7 +15,7 @@ using SentraqCommon.Services;
 using SentraqController.MessageHandler;
 using SentraqController.Services;
 
-[assembly: AssemblyVersion("1.2.1.*")]
+[assembly: AssemblyVersion("1.2.1.150")]
 
 namespace SentraqController;
 
@@ -70,14 +70,8 @@ internal static class Program
                     .AddConsole()
                     .AddDebug();
             });
-
-            // configure database access
-            builder.Services.AddDbContext<DatabaseContext>(options =>
-            {
-                options.UseNpgsql(Decrypt.PasswordInConnectionString(connStr, Secrets.EncryptionPwd));
-            }, ServiceLifetime.Transient);
             
-            // Singleton services should use the DbContextFactory to ensure to use fresh DbContext always
+            // all services should use the DbContextFactory to ensure fresh DbContext always
             builder.Services.AddDbContextFactory<DatabaseContext>(options =>
             {
                 options.UseNpgsql(Decrypt.PasswordInConnectionString(connStr, Secrets.EncryptionPwd));

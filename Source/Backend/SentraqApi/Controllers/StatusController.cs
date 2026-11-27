@@ -1,3 +1,8 @@
+// #######################################################################################
+// Sentraq Plattform
+// Copyright (c) 2026, Stefan Watermann, Watermann IT, Germany (www.watermann-it.de)
+// Licensed under the GPL 3.0 license. See LICENSE file in the project root for details.
+// #######################################################################################
 using System.Reflection;
 using Microsoft.AspNetCore.Mvc;
 using SentraqCommon.Services;
@@ -10,8 +15,6 @@ namespace SentraqApi.Controllers;
 /// Used by the Frontend to show status information.
 /// </summary>
 /// <param name="logger"></param>
-/// <param name="configuration"></param>
-/// <param name="dbContext"></param>
 /// <param name="statusFileService"></param>
 [ApiController]
 [Route("api/status")]

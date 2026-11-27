@@ -90,6 +90,9 @@ End
 		    If component.TypeDef = Enums.ComponentTypes.FillLevel Then
 		      container = New ComponentViewFillLevelContainer(component)
 		      
+		    elseIf component.TypeDef = Enums.ComponentTypes.Sensor Then
+		      container = New ComponentViewSensorContainer(component)
+		      
 		    ElseIf component.TypeDef = Enums.ComponentTypes.CounterTimeDiff Or _
 		      component.TypeDef = Enums.ComponentTypes.CounterValueAdd Then
 		      container = New ComponentCounterViewContainer(component)

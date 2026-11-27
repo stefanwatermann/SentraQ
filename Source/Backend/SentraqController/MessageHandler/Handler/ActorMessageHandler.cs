@@ -83,7 +83,7 @@ public class ActorMessageHandler(
         if (counter.LastValue is 1 && counter.LastTs < DateTime.Now.AddMinutes(-5))
         {
             counter.LastValue = 0;
-            logService.AddInfoNoSave(LogService.Event.ActorCounterRestart, $"Counter {counter.HardwareId}: LastValue set to 0 because last timestamp was too old (-5 minutes). Station outage?");
+            logService.AddInfo(LogService.Event.ActorCounterRestart, $"Counter {counter.HardwareId}: LastValue set to 0 because last timestamp was too old (-5 minutes). Station outage?");
         }
 
         if (counter.LastValue is 1)

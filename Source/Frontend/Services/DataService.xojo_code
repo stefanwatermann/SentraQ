@@ -11,7 +11,8 @@ Protected Class DataService
 
 	#tag Method, Flags = &h0
 		Sub Constructor()
-		  
+		  AsyncStationsLockCritical = New CriticalSection
+		  AsyncStationsLockCritical.Type = Thread.Types.Preemptive
 		End Sub
 	#tag EndMethod
 
@@ -243,20 +244,18 @@ Protected Class DataService
 	#tag EndMethod
 
 	#tag Method, Flags = &h0
-		Sub ReadAndCacheStationsAndComponents(withClear as Boolean = false)
-		  Var stations() As Variant = GetStations()
-		  Var components() As Variant = GetComponentsLast()
-		  
-		  UpdateStationsCache(stations, components, withClear)
-		End Sub
-	#tag EndMethod
-
-	#tag Method, Flags = &h0
-		Sub ReadAndCacheStationsAndComponentsAsync(withClear as Boolean = false)
-		  MyProfiler.Start("DataReloadAsync")
-		  AsyncClearCache = withClear
-		  Var t As New Thread
-		  t.StartMethod(AddressOf ReadStationsAndComponentsForAsync, Thread.Types.Preemptive, AddressOf UpdateStationsCacheForAsync)
+		Sub ReadAndCacheStationsAndComponents(withClear as Boolean = false, doAsync as boolean = false)
+		  If doAsync Then
+		    MyProfiler.Start("DataReloadAsync")
+		    AsyncClearCache = withClear
+		    Thread.StartMethod(AddressOf ReadStationsAndComponentsForAsync, Thread.Types.Preemptive, AddressOf UpdateStationsCacheForAsync)
+		  Else
+		    MyProfiler.Start("DataReload")
+		    Var stations() As Variant = GetStations()
+		    Var components() As Variant = GetComponentsLast()
+		    UpdateStationsCache(stations, components, withClear)
+		    MyProfiler.Stop("DataReload")
+		  end
 		End Sub
 	#tag EndMethod
 
@@ -330,6 +329,8 @@ Protected Class DataService
 
 	#tag Method, Flags = &h21
 		Private Sub UpdateComponentsCache(station as StationModel, components() as Variant)
+		  Var updatedHardwareIds() As String
+		  
 		  // add and update cached components
 		  For Each component As Dictionary In components
 		    If component.Value("StationUid") = station.Uid Then
@@ -348,6 +349,16 @@ Protected Class DataService
 		        station.Components.Add(c)
 		      End
 		      
+		      updatedHardwareIds.Add(c.HardwareId)
+		      
+		    End
+		  Next
+		  
+		  // remove components no longer present in backend response for this station
+		  // (otherwise stale ComponentModel instances accumulate for the lifetime of the app)
+		  For i As Integer = station.Components.Count - 1 DownTo 0
+		    If updatedHardwareIds.IndexOf(station.Components(i).HardwareId) = -1 Then
+		      station.Components.RemoveAt(i)
 		    End
 		  Next
 		  
@@ -357,46 +368,60 @@ Protected Class DataService
 
 	#tag Method, Flags = &h21
 		Private Sub UpdateStationsCache(stations() as Variant, components() as Variant, withClear as Boolean)
-		  If withClear Then
-		    Self.Stations.RemoveAll
-		  End
-		  
-		  Var addedOrUpdatedStationUid() As String
-		  
-		  // add and update stations
-		  For Each station As Dictionary In stations
-		    
-		    Var s As StationModel = GetCachedStationByUid(station.Value("Uid"))
-		    If s = Nil Then
-		      s = New StationModel
-		      StationModel.FromDictionary(station, s)
-		      Self.Stations.Add(s)
-		    Else
-		      StationModel.FromDictionary(station, s)
+		  try
+		    If withClear Then
+		      Self.Stations.RemoveAll
 		    End
 		    
-		    UpdateComponentsCache(s, components)
+		    Var addedOrUpdatedStationUid() As String
 		    
-		    addedOrUpdatedStationUid.Add(s.Uid)
+		    // add and update stations
+		    For Each station As Dictionary In stations
+		      
+		      Var s As StationModel = GetCachedStationByUid(station.Value("Uid"))
+		      If s = Nil Then
+		        s = New StationModel
+		        StationModel.FromDictionary(station, s)
+		        Self.Stations.Add(s)
+		      Else
+		        StationModel.FromDictionary(station, s)
+		      End
+		      
+		      UpdateComponentsCache(s, components)
+		      
+		      addedOrUpdatedStationUid.Add(s.Uid)
+		      
+		    Next
 		    
-		  Next
-		  
-		  // remove station no longer visible (or removed in db)
-		  For i as integer = Self.Stations.Count - 1 downto 0
-		    If addedOrUpdatedStationUid.IndexOf(Self.Stations(i).Uid) = -1 Then
-		      Self.Stations.RemoveAt(i)
-		    end
-		  next
-		  
-		  Log.Debug(Str(Self.Stations.Count) + " stations in cache.")
+		    // remove station no longer visible (or removed in db)
+		    For i as integer = Self.Stations.Count - 1 downto 0
+		      If addedOrUpdatedStationUid.IndexOf(Self.Stations(i).Uid) = -1 Then
+		        Self.Stations.RemoveAt(i)
+		      end
+		    next
+		    
+		    Log.Debug(Str(Self.Stations.Count) + " stations in cache.")
+		    
+		  Catch err As RuntimeException
+		    Log.Error("Failed to update stations in cache: " + str(err.ErrorNumber) + " - " + err.Message + " - " + string.FromArray(err.Stack, "; "), CurrentMethodName)
+		    
+		  end
 		End Sub
 	#tag EndMethod
 
 	#tag Method, Flags = &h21
 		Private Sub UpdateStationsCacheForAsync(value as variant)
-		  UpdateStationsCache(AsyncStations, AsyncComponents, AsyncClearCache)
-		  MyProfiler.Stop("DataReloadAsync")
-		  Log.Info("Station cache reinitialized with " + Str(Stations.Count) + " stations and " + str(AsyncComponents.Count) + " components.", CurrentMethodName)
+		  try
+		    AsyncStationsLockCritical.Enter
+		    
+		    UpdateStationsCache(AsyncStations, AsyncComponents, AsyncClearCache)
+		    
+		    MyProfiler.Stop("DataReloadAsync")
+		    Log.Info("Station cache reinitialized with " + Str(Stations.Count) + " stations and " + Str(AsyncComponents.Count) + " components.", CurrentMethodName)
+		    
+		  Finally
+		    AsyncStationsLockCritical.Leave
+		  end
 		End Sub
 	#tag EndMethod
 
@@ -450,6 +475,10 @@ Protected Class DataService
 
 	#tag Property, Flags = &h21
 		Private AsyncStations() As Variant
+	#tag EndProperty
+
+	#tag Property, Flags = &h21
+		Private AsyncStationsLockCritical As CriticalSection
 	#tag EndProperty
 
 	#tag Property, Flags = &h0

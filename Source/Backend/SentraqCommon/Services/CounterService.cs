@@ -3,6 +3,8 @@
 // Copyright (c) 2026, Stefan Watermann, Watermann IT, Germany (www.watermann-it.de)
 // Licensed under the GPL 3.0 license. See LICENSE file in the project root for details.
 // #######################################################################################
+
+using Microsoft.EntityFrameworkCore;
 using SentraqCommon.Context;
 using SentraqModels.Data;
 
@@ -13,16 +15,17 @@ namespace SentraqCommon.Services;
 /// </summary>
 /// <param name="logService"></param>
 /// <param name="userService"></param>
-/// <param name="dbContext"></param>
 public class CounterService(
     LogService logService,
     UserService userService,
-    DatabaseContext dbContext)
+    IDbContextFactory<DatabaseContext> dbContextFactory)
 {
     public void WriteCounter(Counter counter, string changedBy)
     {
         userService.ThrowWhenChangedByUserNotAdmin(changedBy);
 
+        using var dbContext = dbContextFactory.CreateDbContext();
+        
         var existing = dbContext
             .Counters
             .SingleOrDefault(c => c.HardwareId == counter.HardwareId);
@@ -45,14 +48,17 @@ public class CounterService(
             dbContext.Add(counter);
         }
 
-        logService.AddInfoNoSave(LogService.Event.CounterChanged, $"Counter {counter.ShortName} ({counter.HardwareId}) changed by {changedBy}.");
         dbContext.SaveChanges();
+        
+        logService.AddInfo(LogService.Event.CounterChanged, $"Counter {counter.ShortName} ({counter.HardwareId}) changed by {changedBy}.");
     }
 
     public void RemoveCounter(string hardwareId, string changedBy)
     {
         userService.ThrowWhenChangedByUserNotAdmin(changedBy);
 
+        using var dbContext = dbContextFactory.CreateDbContext();
+        
         var counter = dbContext
                           .Counters
                           .SingleOrDefault(c => c.HardwareId == hardwareId) ??
@@ -60,7 +66,8 @@ public class CounterService(
 
         counter.Removed = true;
         
-        logService.AddInfoNoSave(LogService.Event.CounterRemoved, $"Component {counter.ShortName} ({counter.HardwareId}) removed by {changedBy}.");
         dbContext.SaveChanges();
+        
+        logService.AddInfo(LogService.Event.CounterRemoved, $"Component {counter.ShortName} ({counter.HardwareId}) removed by {changedBy}.");
     }
 }

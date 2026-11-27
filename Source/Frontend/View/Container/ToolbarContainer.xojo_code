@@ -121,38 +121,6 @@ Begin WebContainer ToolbarContainer
       Width           =   35
       _mPanelIndex    =   -1
    End
-   Begin WebButton btnReload
-      AllowAutoDisable=   False
-      Cancel          =   False
-      Caption         =   "R"
-      ControlID       =   ""
-      CSSClasses      =   "bi bi-arrow-clockwise no-focus-ring"
-      Default         =   False
-      Enabled         =   True
-      Height          =   40
-      Index           =   -2147483648
-      Indicator       =   9
-      Left            =   160
-      LockBottom      =   False
-      LockedInPosition=   True
-      LockHorizontal  =   False
-      LockLeft        =   False
-      LockRight       =   True
-      LockTop         =   True
-      LockVertical    =   False
-      Outlined        =   False
-      PanelIndex      =   0
-      Parent          =   "nil"
-      Scope           =   2
-      TabIndex        =   3
-      TabPanelIndex   =   0
-      TabStop         =   True
-      Tooltip         =   "Daten neu laden"
-      Top             =   0
-      Visible         =   False
-      Width           =   35
-      _mPanelIndex    =   -1
-   End
    Begin WebButton btnCurrentUser
       AllowAutoDisable=   False
       Cancel          =   False
@@ -254,26 +222,6 @@ End
 	#tag Event
 		Sub Pressed()
 		  GoToURL("#station")
-		End Sub
-	#tag EndEvent
-	#tag Event
-		Sub Opening()
-		  Me.Caption = ""
-		  Refresh
-		End Sub
-	#tag EndEvent
-#tag EndEvents
-#tag Events btnReload
-	#tag Event
-		Sub Shown()
-		  Refresh
-		End Sub
-	#tag EndEvent
-	#tag Event
-		Sub Pressed()
-		  App.DataSvc.ReadAndCacheStationsAndComponents
-		  Session.CurrentPage.UpdateBrowser
-		  // TODO Seite neu laden, bzw. aktualisieren
 		End Sub
 	#tag EndEvent
 	#tag Event

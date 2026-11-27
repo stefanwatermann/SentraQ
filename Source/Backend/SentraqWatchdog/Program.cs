@@ -14,7 +14,7 @@ using SentraqCommon.Security;
 using SentraqCommon.Services;
 using SentraqWatchdog.Services;
 
-[assembly: AssemblyVersion("1.2.1.*")]
+[assembly: AssemblyVersion("1.2.1.150")]
 
 namespace SentraqWatchdog;
 
@@ -56,12 +56,11 @@ internal static class Program
                 .AddDebug();
         });
         
-        // configure database access
-        builder.Services.AddDbContext<DatabaseContext>(options =>
+        // all services should use the DbContextFactory to ensure fresh DbContext always
+        builder.Services.AddDbContextFactory<DatabaseContext>(options =>
         {
             options.UseNpgsql(Decrypt.PasswordInConnectionString(connStr, Secrets.EncryptionPwd));
-            options.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
-        }, ServiceLifetime.Singleton);
+        });
 
         var host = builder.Build();
         

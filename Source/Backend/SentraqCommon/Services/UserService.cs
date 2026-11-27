@@ -3,6 +3,8 @@
 // Copyright (c) 2026, Stefan Watermann, Watermann IT, Germany (www.watermann-it.de)
 // Licensed under the GPL 3.0 license. See LICENSE file in the project root for details.
 // #######################################################################################
+
+using Microsoft.EntityFrameworkCore;
 using SentraqCommon.Context;
 using SentraqModels.Data;
 
@@ -12,26 +14,27 @@ namespace SentraqCommon.Services;
 /// Manage access to User data stored in table User.
 /// </summary>
 /// <param name="logService"></param>
-/// <param name="dbContext"></param>
 public class UserService(
     LogService logService,
-    DatabaseContext dbContext)
+    IDbContextFactory<DatabaseContext> dbContextFactory)
 {
-    public IQueryable<User> GetUsers()
+    public IEnumerable<User> GetUsers()
     {
+        using var dbContext = dbContextFactory.CreateDbContext();
         return dbContext
             .Users
-            .Where(u => !u.Removed);
+            .Where(u => !u.Removed)
+            .ToList();
     }
 
     public void LoggedOn(string login, string method)
     {
-        logService.AddInfoNoSave(LogService.Event.UserLogon, $"{login} using {method}");
-        dbContext.SaveChanges();
+        logService.AddInfo(LogService.Event.UserLogon, $"{login} using {method}");
     }
 
     public void ThrowWhenChangedByUserNotAdmin(string changedBy)
     {
+        using var dbContext = dbContextFactory.CreateDbContext();
         var user = dbContext
                        .Users
                        .SingleOrDefault(u => u.Login == changedBy && u.Role == "ADM") ??
@@ -50,6 +53,8 @@ public class UserService(
     {
         ThrowWhenChangedByUserNotAdmin(changedBy);
 
+        using var dbContext = dbContextFactory.CreateDbContext();
+        
         var existingUser = dbContext
                                .Users
                                .SingleOrDefault(u => u.Login == user.Login);
@@ -68,15 +73,18 @@ public class UserService(
             // add new user
             dbContext.Add(user);
         }
-
-        logService.AddInfoNoSave(LogService.Event.UserChanged, $"User {user.Login} changed by {changedBy}.");
+        
         dbContext.SaveChanges();
+        
+        logService.AddInfo(LogService.Event.UserChanged, $"User {user.Login} changed by {changedBy}.");
     }
 
     public void RemoveUser(string login, string changedBy)
     {
         ThrowWhenChangedByUserNotAdmin(changedBy);
 
+        using var dbContext = dbContextFactory.CreateDbContext();
+        
         var user = dbContext
                        .Users
                        .SingleOrDefault(u => u.Login == login) ??
@@ -84,7 +92,8 @@ public class UserService(
 
         user.Removed = true;
         
-        logService.AddInfoNoSave(LogService.Event.UserRemoved, $"User {login} (id={user.Id}) removed by {changedBy}.");
         dbContext.SaveChanges();
+        
+        logService.AddInfo(LogService.Event.UserRemoved, $"User {login} removed by {changedBy}.");
     }
 }

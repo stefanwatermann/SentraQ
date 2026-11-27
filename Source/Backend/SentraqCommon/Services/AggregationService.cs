@@ -15,7 +15,7 @@ namespace SentraqCommon.Services;
 /// </summary>
 /// <param name="dbContext"></param>
 public class AggregationService(
-    DatabaseContext dbContext)
+    IDbContextFactory<DatabaseContext> dbContextFactory)
 {
     /// <summary>
     /// Return data from one of the aggregation views (e.g. vAggregationSum1h).
@@ -27,6 +27,8 @@ public class AggregationService(
     public IEnumerable<Aggregation> Get(string postfix, string hwId, int take)
     {
         var sql = $"SELECT * FROM public.\"vAggregation{postfix}\" WHERE \"HardwareId\" = '{hwId}'";
+        
+        using var dbContext = dbContextFactory.CreateDbContext();
         
         var agg = dbContext
             .Aggregations

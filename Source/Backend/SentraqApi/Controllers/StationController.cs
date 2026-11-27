@@ -1,9 +1,12 @@
+// #######################################################################################
+// Sentraq Plattform
+// Copyright (c) 2026, Stefan Watermann, Watermann IT, Germany (www.watermann-it.de)
+// Licensed under the GPL 3.0 license. See LICENSE file in the project root for details.
+// #######################################################################################
 using System.Text.Json;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using SentraqApi.Attributes;
-using SentraqCommon.Context;
 using SentraqCommon.Extensions;
 using SentraqCommon.Services;
 using SentraqModels.Mapper;
@@ -18,14 +21,13 @@ namespace SentraqApi.Controllers;
 /// </summary>
 /// <param name="logger"></param>
 /// <param name="stationService"></param>
-/// <param name="dbContext"></param>
 [ApiController]
 [RequireAuthorizationKey]
 [Route("api/station")]
 public class StationController(
     ILogger<StationController> logger,
     StationService stationService,
-    DatabaseContext dbContext) : ControllerBase
+    ComponentService componentService) : ControllerBase
 {
     /// <summary>
     /// Returns a list of all stations from StationView (vStation).
@@ -67,14 +69,10 @@ public class StationController(
     {
         logger.LogInformation($"Getting components for station {stationUid.Sanitize(36)}");
 
-        var components = dbContext
-            .ComponentsView
-            .Include(c => c.Station)
-            .Where(c => c.Station.Uid == stationUid.Sanitize(36))
-            .OrderBy(c => c.DisplayOrder);
+        var components = componentService.GetComponentsView(stationUid.Sanitize(36));
 
         var r = components
-            .Select(componentView => ComponentMapper.Map(componentView))
+            .Select(ComponentMapper.Map)
             .ToList();
 
         return r;

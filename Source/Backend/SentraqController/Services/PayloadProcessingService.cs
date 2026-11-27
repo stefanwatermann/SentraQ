@@ -109,7 +109,7 @@ public class PayloadProcessingService(
 
             logger.LogDebug("Sending message for {uid} to frontend: {url}", payload.Hid, url);
 
-            var httpClient = new HttpClient();
+            using var httpClient = new HttpClient();
             httpClient.DefaultRequestHeaders.Add("X-AUTH-KEY", apiAuthKeyValue);
             var response = await httpClient.PostAsJsonAsync(url, payload, serializerOptions);
             response.EnsureSuccessStatusCode();

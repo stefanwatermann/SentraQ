@@ -113,9 +113,9 @@ public class SettingService
     public string PasskeyRequestFrontendUrl { get; private set; }
 
     public SettingService(
-        DatabaseContext dbContext)
+        IDbContextFactory<DatabaseContext> dbContextFactory)
     {
-        _dbContext = dbContext;
+        _dbContext = dbContextFactory.CreateDbContext();
         
         ControllerMqttBrokerHostname = GetValue<string>("Controller:Mqtt:Broker:Hostname");
         ControllerMqttBrokerPort = GetValue<int>("Controller:Mqtt:Broker:Port", 8883);

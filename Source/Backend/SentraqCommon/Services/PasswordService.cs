@@ -5,6 +5,7 @@
 // #######################################################################################
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using SentraqCommon.Context;
 using SentraqCommon.Exceptions;
@@ -16,13 +17,12 @@ namespace SentraqCommon.Services;
 /// Handles password management requests, like password-reset or passkey requests.
 /// </summary>
 /// <param name="logger"></param>
-/// <param name="dbContext"></param>
 /// <param name="logService"></param>
 /// <param name="mailService"></param>
 /// <param name="settings"></param>
 public class PasswordService(
         ILogger<PasswordService> logger,
-        DatabaseContext dbContext,
+        IDbContextFactory<DatabaseContext> dbContextFactory,
         LogService logService,
         MailService mailService,
         SettingService settings)
@@ -45,8 +45,6 @@ public class PasswordService(
         user.PasskeyRequestTs = DateTime.Now;
         
         logService.Add(LogService.Event.UserPasskeyRequested);
-
-        dbContext.SaveChanges();
     }
     
     public void RequestPasswordReset(string login)
@@ -67,8 +65,6 @@ public class PasswordService(
         user.PasswordResetTs = DateTime.Now;
         
         logService.Add(LogService.Event.UserPasswordResetRequested);
-
-        dbContext.SaveChanges();
     }
 
     public void SetNewPassword(string login, string pwdHash)
@@ -80,8 +76,6 @@ public class PasswordService(
         user.Hash = pwdHash;
         
         logService.Add(LogService.Event.UserPasswordChanged);
-
-        dbContext.SaveChanges();
         
         logger.LogInformation("Passwort geändert für Login {login}", login);
     }
@@ -95,8 +89,6 @@ public class PasswordService(
         user.PasskeyIdent = passkeyHash;
         
         logService.Add(LogService.Event.UserPasskeyChanged);
-
-        dbContext.SaveChanges();
         
         logger.LogInformation("Passkey geändert für Login {login}", login);
     }
@@ -105,6 +97,8 @@ public class PasswordService(
     {
         if (string.IsNullOrWhiteSpace(code))
             throw new ArgumentNullException(nameof(code));
+        
+        using var dbContext = dbContextFactory.CreateDbContext();
         
         var user = dbContext
             .Users
@@ -126,6 +120,8 @@ public class PasswordService(
         if (string.IsNullOrWhiteSpace(code))
             throw new ArgumentNullException(nameof(code));
         
+        using var dbContext = dbContextFactory.CreateDbContext();
+        
         var user = dbContext
             .Users
             .FirstOrDefault(u => u.PasswordResetCode == code);
@@ -145,6 +141,8 @@ public class PasswordService(
     {
         if (string.IsNullOrWhiteSpace(login))
             throw new ArgumentNullException(nameof(login));
+        
+        using var dbContext = dbContextFactory.CreateDbContext();
         
         var user = dbContext
             .Users

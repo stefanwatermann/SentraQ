@@ -25,7 +25,7 @@ Begin WebPage PageSupportInfo
    PanelIndex      =   0
    ScaleFactor     =   0.0
    TabIndex        =   0
-   Title           =   "Untitled"
+   Title           =   "SentraQ"
    Top             =   0
    Visible         =   True
    Width           =   600

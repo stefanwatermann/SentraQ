@@ -101,7 +101,7 @@ Protected Class ManagementApiService
 		      
 		      If cmd = "resetFrontend" Then
 		        // clear list of Stations and reload all Stations and Components from backend
-		        App.DataSvc.ReadAndCacheStationsAndComponents(true)
+		        App.DataSvc.ReadAndCacheStationsAndComponents(True)
 		        return 200
 		      End
 		      

@@ -19,7 +19,7 @@ namespace SentraqWatchdog.Services;
 public class WatchdogService(
     MqttSenderService mqttSenderService,
     SettingService settings,
-    DatabaseContext dbContext)
+    IDbContextFactory<DatabaseContext> dbContextFactory)
 {
     private readonly int _watchdogAlertAfterSeconds = settings.WatchdogAlertAfterSeconds;
 
@@ -74,6 +74,8 @@ public class WatchdogService(
     /// <returns></returns>
     private List<WatchdogStation> GetWatchdogStations()
     {
+        using var dbContext = dbContextFactory.CreateDbContext();
+        
         var data = dbContext
             .ComponentsView
             .Include(c => c.Station)

@@ -68,7 +68,7 @@ Inherits LobBase.LobWebApplication
 	#tag Method, Flags = &h21
 		Private Sub DataReloadTimerAction(sender as Object)
 		  // reload stations from controller api 
-		  Self.DataSvc.ReadAndCacheStationsAndComponentsAsync()
+		  Self.DataSvc.ReadAndCacheStationsAndComponents()
 		End Sub
 	#tag EndMethod
 
@@ -154,7 +154,7 @@ Inherits LobBase.LobWebApplication
 		Private Function HandleReloadDataRequest(requets as WebRequest, response as WebResponse) As integer
 		  // reload stations and components from controller api
 		  // called frequently to decouple frontend requests from backend logic
-		  Self.DataSvc.ReadAndCacheStationsAndComponentsAsync
+		  Self.DataSvc.ReadAndCacheStationsAndComponents
 		  
 		  // return http status success
 		  Return 200
