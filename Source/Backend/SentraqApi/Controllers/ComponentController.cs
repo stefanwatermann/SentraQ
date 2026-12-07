@@ -20,16 +20,19 @@ namespace SentraqApi.Controllers;
 [Route("api/components")]
 public class ComponentController(
     DatabaseContext dbContext,
+    ILogger<ComponentController> logger,
     ComponentService componentService) : ControllerBase
 {
     [HttpGet("last")]
     public IEnumerable<Api.Component> GetComponentsLast()
     {
+        logger.LogInformation("Get ComponentsLast from cache");
+        
         var components = dbContext
-            .ComponentsView
+            .ComponentsLast
             .Include(c => c.Station)
             .OrderBy(c => c.DisplayOrder)
-            .Select(c => ComponentMapper.Map(c));
+            .Select(ComponentMapper.Map);
         
         return components;
     }
@@ -37,10 +40,12 @@ public class ComponentController(
     [HttpGet("station/{stationUid}")]
     public IEnumerable<Api.Component> GetByStation(string stationUid)
     {
+        logger.LogInformation("Get Components for station {0}", stationUid.Sanitize(36));
+        
         var components = dbContext
             .Components
             .Include(c => c.Station)
-            .Where(c => c.Station.Uid == stationUid && c.Removed == false)
+            .Where(c => c.Station.Uid == stationUid.Sanitize(36) && c.Removed == false)
             .OrderBy(c => c.DisplayOrder)
             .Select(c => ComponentMapper.Map(c))
             .ToList();
@@ -52,8 +57,10 @@ public class ComponentController(
     [HttpGet("{componentUid}")]
     public Api.Component Get(string componentUid)
     {
+        logger.LogInformation("Get Component {0}", componentUid.Sanitize(36));
+        
         var componentView = dbContext
-                                .ComponentsView
+                                .ComponentsLast
                                 .Include(c => c.Station)
                                 .FirstOrDefault(c => c.HardwareId == componentUid.Sanitize(36)) ??
                             throw new KeyNotFoundException("Component not found");

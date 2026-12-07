@@ -95,7 +95,7 @@ public class MgmtComponentController(
         var hid = hardwareId.Sanitize(36);
         var cb = changedBy.Sanitize(10);
         
-        var component = dbContext.ComponentsView.FirstOrDefault(c => c.HardwareId == hid) ??
+        var component = dbContext.ComponentsLast.FirstOrDefault(c => c.HardwareId == hid) ??
                         throw new KeyNotFoundException($"Component/Counter {hid} not found.");
         
         if (component.Type.FromString() == ComponentType.CounterTimeDiff || 

@@ -330,16 +330,20 @@ End
 #tag EndWebContainerControl
 
 #tag WindowCode
+	#tag Event
+		Sub Shown()
+		  Self.lbUserRole.Text = Self.CurrentUser.RoleName
+		  Self.lbUserEmail.Text = Self.CurrentUser.Email
+		  Self.lbUserName.Text = Self.CurrentUser.Name
+		End Sub
+	#tag EndEvent
+
+
 	#tag Method, Flags = &h0
 		Sub Constructor(user as UserModel)
-		  Self.CurrentUser = user
-		  Self.lbUserRole.Text = user.RoleName
-		  Self.lbUserEmail.Text = user.Email
-		  self.lbUserName.Text = user.Name
-		  
 		  // Calling the overridden superclass constructor.
 		  Super.Constructor
-		  
+		  Self.CurrentUser = user
 		End Sub
 	#tag EndMethod
 

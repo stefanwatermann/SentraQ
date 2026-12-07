@@ -105,7 +105,7 @@ public class PasswordService(
             .FirstOrDefault(u => u.PasskeyRequestCode == code);
         
         if (user == null)
-            throw new KeyNotFoundException("User '{code}' not found");
+            throw new KeyNotFoundException($"Passkey request-code '{code}' not found.");
         
         if (string.IsNullOrWhiteSpace(user.PasskeyRequestCode) || 
             user.PasskeyRequestTs < DateTime.Now.AddMinutes(-settings.PasswordResetCodeLifetimeMinutes) ||

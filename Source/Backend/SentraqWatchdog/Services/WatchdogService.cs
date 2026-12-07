@@ -77,7 +77,7 @@ public class WatchdogService(
         using var dbContext = dbContextFactory.CreateDbContext();
         
         var data = dbContext
-            .ComponentsView
+            .ComponentsLast
             .Include(c => c.Station)
             .Where(
                 c =>

@@ -5,7 +5,7 @@ Begin WebDialog DialogExportDownload
    ControlID       =   ""
    CSSClasses      =   ""
    Enabled         =   True
-   Height          =   140
+   Height          =   200
    Index           =   -2147483648
    Indicator       =   0
    LayoutDirection =   0
@@ -22,7 +22,7 @@ Begin WebDialog DialogExportDownload
    TabIndex        =   0
    Top             =   0
    Visible         =   True
-   Width           =   400
+   Width           =   360
    _mDesignHeight  =   0
    _mDesignWidth   =   0
    _mPanelIndex    =   -1
@@ -37,7 +37,7 @@ Begin WebDialog DialogExportDownload
       Height          =   30
       Index           =   -2147483648
       Indicator       =   9
-      Left            =   100
+      Left            =   80
       LockBottom      =   False
       LockedInPosition=   True
       LockHorizontal  =   False
@@ -51,7 +51,7 @@ Begin WebDialog DialogExportDownload
       TabIndex        =   0
       TabStop         =   True
       Tooltip         =   ""
-      Top             =   90
+      Top             =   140
       Visible         =   True
       Width           =   200
       _mPanelIndex    =   -1
@@ -63,12 +63,12 @@ Begin WebDialog DialogExportDownload
       Enabled         =   True
       FontName        =   ""
       FontSize        =   0.0
-      Height          =   60
+      Height          =   80
       HTMLElement     =   6
       Index           =   -2147483648
       Indicator       =   0
       Italic          =   False
-      Left            =   110
+      Left            =   60
       LockBottom      =   False
       LockedInPosition=   True
       LockHorizontal  =   False
@@ -82,13 +82,13 @@ Begin WebDialog DialogExportDownload
       TabIndex        =   1
       TabStop         =   True
       Text            =   "Die Datei wurde erzeugt und kann nun heruntergeladen werden."
-      TextAlignment   =   0
+      TextAlignment   =   2
       TextColor       =   &c000000FF
       Tooltip         =   ""
-      Top             =   30
+      Top             =   60
       Underline       =   False
       Visible         =   True
-      Width           =   250
+      Width           =   240
       _mPanelIndex    =   -1
    End
    Begin WebLabel lbCheck
@@ -103,7 +103,7 @@ Begin WebDialog DialogExportDownload
       Index           =   -2147483648
       Indicator       =   0
       Italic          =   False
-      Left            =   55
+      Left            =   160
       LockBottom      =   False
       LockedInPosition=   True
       LockHorizontal  =   False
@@ -120,7 +120,7 @@ Begin WebDialog DialogExportDownload
       TextAlignment   =   0
       TextColor       =   &c000000FF
       Tooltip         =   ""
-      Top             =   40
+      Top             =   20
       Underline       =   False
       Visible         =   True
       Width           =   40
@@ -137,7 +137,7 @@ Begin WebDialog DialogExportDownload
       Height          =   30
       Index           =   -2147483648
       Indicator       =   0
-      Left            =   365
+      Left            =   325
       LockBottom      =   False
       LockedInPosition=   True
       LockHorizontal  =   False

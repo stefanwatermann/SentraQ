@@ -88,7 +88,7 @@ Begin WebContainer AlertInfoContainer
       LockRight       =   True
       LockTop         =   True
       LockVertical    =   False
-      NoRowsMessage   =   "Störungen werden gesucht..."
+      NoRowsMessage   =   ""
       PanelIndex      =   0
       ProcessingMessage=   ""
       RowCount        =   0
@@ -140,13 +140,42 @@ Begin WebContainer AlertInfoContainer
       Width           =   30
       _mPanelIndex    =   -1
    End
+   Begin WebProgressWheel ProgressWheel1
+      Colorize        =   True
+      ControlID       =   ""
+      CSSClasses      =   ""
+      Enabled         =   True
+      Height          =   32
+      Index           =   -2147483648
+      Indicator       =   ""
+      Left            =   284
+      LockBottom      =   False
+      LockedInPosition=   False
+      LockHorizontal  =   True
+      LockLeft        =   False
+      LockRight       =   False
+      LockTop         =   True
+      LockVertical    =   False
+      PanelIndex      =   0
+      Scope           =   0
+      SVGColor        =   &c91919100
+      SVGData         =   ""
+      TabIndex        =   5
+      TabStop         =   True
+      Tooltip         =   ""
+      Top             =   184
+      Visible         =   True
+      Width           =   32
+      _mPanelIndex    =   -1
+   End
 End
 #tag EndWebContainerControl
 
 #tag WindowCode
 	#tag Method, Flags = &h0
-		Sub Render(station as StationModel)
-		  Self.Station = station
+		Sub Constructor(station as stationmodel)
+		  Super.Constructor
+		  self.Station = station
 		End Sub
 	#tag EndMethod
 
@@ -168,10 +197,7 @@ End
 #tag Events ListBox1
 	#tag Event
 		Sub Shown()
-		  Me.RemoveAllRows
-		  Me.NoRowsMessage = "Lade Daten..."
-		  
-		  For Each alert As AlertModel In App.DataSvc.GetAlerts(Station.Uid, 10)
+		  For Each alert As AlertModel In App.DataSvc.GetAlerts(Station.Uid, 20)
 		    var duration as DateInterval = alert.LastEventTs - alert.FirstEventTs
 		    Var row As String = If(alert.ConfirmedAt <> Nil, kAlertConfirmedListRowTemplate, kAlertListRowTemplate)
 		    row = row _
@@ -186,7 +212,15 @@ End
 		  
 		  If Me.RowCount = 0 Then
 		    Me.NoRowsMessage = "Keine Störungen."
-		  end
+		  End
+		  
+		  ProgressWheel1.Visible = False
+		End Sub
+	#tag EndEvent
+	#tag Event
+		Sub Opening()
+		  ProgressWheel1.Visible = True
+		  Me.RemoveAllRows
 		End Sub
 	#tag EndEvent
 #tag EndEvents

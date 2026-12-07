@@ -128,7 +128,7 @@ Begin WebContainer HeaderContainer
          Top             =   0
          Underline       =   False
          Visible         =   True
-         Width           =   300
+         Width           =   200
          _mPanelIndex    =   -1
       End
       Begin ToolbarContainer ToolbarContainer1
@@ -141,9 +141,9 @@ Begin WebContainer HeaderContainer
          Indicator       =   0
          LayoutDirection =   0
          LayoutType      =   0
-         Left            =   380
+         Left            =   280
          LockBottom      =   False
-         LockedInPosition=   True
+         LockedInPosition=   False
          LockHorizontal  =   False
          LockLeft        =   False
          LockRight       =   True
@@ -159,7 +159,7 @@ Begin WebContainer HeaderContainer
          Tooltip         =   ""
          Top             =   20
          Visible         =   True
-         Width           =   200
+         Width           =   300
          _mDesignHeight  =   0
          _mDesignWidth   =   0
          _mPanelIndex    =   -1

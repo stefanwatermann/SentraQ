@@ -5,7 +5,7 @@ Begin WebDialog DialogExportRun
    ControlID       =   ""
    CSSClasses      =   ""
    Enabled         =   True
-   Height          =   140
+   Height          =   170
    Index           =   -2147483648
    Indicator       =   0
    LayoutDirection =   0
@@ -34,9 +34,9 @@ Begin WebDialog DialogExportRun
       Height          =   40
       Index           =   -2147483648
       Indicator       =   0
-      Left            =   55
+      Left            =   180
       LockBottom      =   False
-      LockedInPosition=   True
+      LockedInPosition=   False
       LockHorizontal  =   False
       LockLeft        =   True
       LockRight       =   False
@@ -49,7 +49,7 @@ Begin WebDialog DialogExportRun
       TabIndex        =   1
       TabStop         =   True
       Tooltip         =   ""
-      Top             =   50
+      Top             =   30
       Visible         =   True
       Width           =   40
       _mPanelIndex    =   -1
@@ -66,9 +66,9 @@ Begin WebDialog DialogExportRun
       Index           =   -2147483648
       Indicator       =   0
       Italic          =   False
-      Left            =   110
+      Left            =   40
       LockBottom      =   False
-      LockedInPosition=   True
+      LockedInPosition=   False
       LockHorizontal  =   False
       LockLeft        =   True
       LockRight       =   False
@@ -79,14 +79,14 @@ Begin WebDialog DialogExportRun
       Scope           =   2
       TabIndex        =   2
       TabStop         =   True
-      Text            =   "Einen Moment bitte, die Daten werden geladen..."
-      TextAlignment   =   0
+      Text            =   "Einen Moment bitte, die Daten werden zusammengestellt..."
+      TextAlignment   =   2
       TextColor       =   &c000000FF
       Tooltip         =   ""
-      Top             =   40
+      Top             =   80
       Underline       =   False
       Visible         =   True
-      Width           =   250
+      Width           =   320
       _mPanelIndex    =   -1
    End
    Begin WebThread Thread1
@@ -107,7 +107,12 @@ End
 #tag WindowCode
 	#tag Event
 		Sub Shown()
-		  Thread1.Start
+		  If WasShowCalled Then
+		    // this seems to be a bug in 2026r3, Shown is called on page switch
+		    Self.WasShowCalled = false
+		    Self.DownloadData = Nil
+		    Self.Thread1.Start
+		  end
 		End Sub
 	#tag EndEvent
 
@@ -116,9 +121,9 @@ End
 		Private Sub DataReceived()
 		  Self.Thread1.Stop
 		  
-		  self.UpdateBrowser
+		  //self.UpdateBrowser
 		  
-		  Self.Visible = False
+		  Self.Hide
 		  RaiseEvent ExportDataReady(Self.DownloadData)
 		  Self.Close
 		End Sub
@@ -138,6 +143,7 @@ End
 		  Self.DtTo = dtTo
 		  Self.ComponentTypes = componentTypes
 		  Self.Stations = stations
+		  Self.WasShowCalled = True
 		  
 		  // Calling the overridden superclass method.
 		  Super.Show()
@@ -154,12 +160,8 @@ End
 		Private ComponentTypes() As string
 	#tag EndProperty
 
-	#tag Property, Flags = &h21
-		Private DownloadData As MemoryBlock
-	#tag EndProperty
-
-	#tag Property, Flags = &h21
-		Private DownloadThreadResult As Pair
+	#tag Property, Flags = &h0
+		DownloadData As MemoryBlock
 	#tag EndProperty
 
 	#tag Property, Flags = &h21
@@ -174,12 +176,18 @@ End
 		Private Stations() As String
 	#tag EndProperty
 
+	#tag Property, Flags = &h21
+		Private WasShowCalled As Boolean = False
+	#tag EndProperty
+
 
 #tag EndWindowCode
 
 #tag Events Thread1
 	#tag Event
 		Sub Run()
+		  Var resultData As New Dictionary
+		  
 		  Try
 		    
 		    Log.Info("Preparing data-export.", CurrentMethodName)
@@ -188,25 +196,26 @@ End
 		    If Self.ComponentTypes.Count = 1 And Self.ComponentTypes(0) = "FL" Then
 		      // nur Faults/Alerts exportieren
 		      Var data() As AlertModel = App.DataSvc.GetAlerts(Self.Stations, Self.DtFrom, Self.DtTo)
-		      DownloadData = AlertModel.CreateCsvString(data)
+		      resultData.Value("data") = AlertModel.CreateCsvString(data)
 		      
 		    Else
 		      // Components exportieren
 		      Var data() As EventDataExportModel = App.DataSvc.GetEventDataExport(Self.Stations, Self.ComponentTypes, Self.DtFrom, Self.DtTo, Session.CurrentUser.Login)
-		      DownloadData = EventDataExportModel.CreateCsvString(data)
+		      resultData.Value("data") = EventDataExportModel.CreateCsvString(data)
 		      
 		    End
 		    
 		    Log.Info("Export data received.", CurrentMethodName)
 		    MyProfiler.Stop(CurrentMethodName)
 		    
-		    Self.DownloadThreadResult = New Pair("success", "")
+		    resultData.Value("status") = "success"
 		    
 		  Catch ex As RuntimeException
-		    Self.DownloadThreadResult = New Pair("failed", "Die Datei konnte nicht erzeugt werden. Fehler: " + ex.Message)
+		    resultData.Value("status") = "failed"
+		    resultData.Value("data")= "Die Datei konnte nicht erzeugt werden. Fehler: " + ex.Message
 		    
 		  Finally
-		    Me.AddUserInterfaceUpdate()
+		    Me.AddUserInterfaceUpdate(resultData)
 		    
 		  End
 		  
@@ -215,13 +224,20 @@ End
 	#tag EndEvent
 	#tag Event
 		Sub UserInterfaceUpdate(data() As Dictionary)
-		  If Self.DownloadThreadResult.Left = "success" Then
+		  If data.Count <> 1 Then
+		    MessageBox("Fehler, keine Daten empfangen. Starten Sie den Export bitte neu.")
+		    Return
+		  End
+		  
+		  If data(0).Value("status") = "success" Then
+		    Self.DownloadData = data(0).Value("data").StringValue
+		    
 		    Log.Info("Export ready, " + Str(Self.DownloadData.Size) + " Byte loaded.", CurrentMethodName)
 		    
 		    DataReceived
 		    
 		  Else
-		    MessageBox(Self.DownloadThreadResult.Right)
+		    MessageBox(data(0).Value("data"))
 		  end
 		End Sub
 	#tag EndEvent

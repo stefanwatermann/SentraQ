@@ -24,6 +24,7 @@ Begin WebContainer ComponentDividerViewContainer Implements IEmbeddableViewConta
    Width           =   450
    _mDesignHeight  =   0
    _mDesignWidth   =   0
+   _mName          =   ""
    _mPanelIndex    =   -1
    Begin WebLabel lbCaption
       Bold            =   False
@@ -66,6 +67,7 @@ End
 #tag WindowCode
 	#tag Method, Flags = &h0
 		Sub Constructor(component as ComponentModel)
+		  Super.Constructor
 		  Self.MyComponent = component
 		  self.Style.Value("width") = "100%"
 		End Sub

@@ -9,7 +9,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace SentraqModels.Data;
 
 [Table("vComponentLast")]
-public class ComponentView
+public class ComponentLast
 {
     [Key]
     [MaxLength(36)]

@@ -108,9 +108,11 @@ End
 
 	#tag Method, Flags = &h0
 		Sub RefreshData()
-		  For Each station As StationModel In App.DataSvc.Stations
-		    RenderStationEntry(station)
-		  Next
+		  If Self.Page = Session.CurrentPage Then
+		    For Each station As StationModel In App.DataSvc.Stations
+		      RenderStationEntry(station)
+		    Next
+		  end
 		End Sub
 	#tag EndMethod
 

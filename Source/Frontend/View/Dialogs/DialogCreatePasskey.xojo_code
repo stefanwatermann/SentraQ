@@ -238,7 +238,7 @@ End
 #tag Events btnOk
 	#tag Event
 		Sub Pressed()
-		  RaiseEvent OkPressed(tbUserName.Text, tbPassword.Text)
+		  RaiseEvent OkPressed(tbUserName.Text.Sanitize(60), tbPassword.Text.Sanitize(60))
 		End Sub
 	#tag EndEvent
 #tag EndEvents

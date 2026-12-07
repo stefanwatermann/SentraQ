@@ -3,7 +3,7 @@ Begin WebContainer StationViewComponentsContainer
    Compatibility   =   ""
    ControlCount    =   0
    ControlID       =   ""
-   CSSClasses      =   ""
+   CSSClasses      =   "overflow-initial"
    Enabled         =   True
    Height          =   250
    Indicator       =   0
@@ -52,7 +52,7 @@ End
 
 	#tag Method, Flags = &h21
 		Private Function EmbedViewContainer(cnt as WebContainer, maxWidth as Boolean) As WebContainer
-		  Var c As WebContainer = CreateContainerInstance(cnt)
+		  Var c As WebContainer = cnt // CreateContainerInstance(cnt)
 		  
 		  // embedd container
 		  If maxWidth Then

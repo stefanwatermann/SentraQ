@@ -9,23 +9,23 @@ namespace SentraqModels.Mapper;
 
 public static class ComponentMapper
 {
-    public static Api.Component Map(Data.ComponentView componentView)
+    public static Api.Component Map(Data.ComponentLast componentLast)
     {
         return new Api.Component()
         {
-            StationUid = componentView.Station.Uid ?? "unknown",
-            HardwareId = componentView.HardwareId,
-            Type = componentView.Type,
-            DisplayName = componentView.DisplayName,
-            ShortName = componentView.ShortName,
-            CurrentValue = componentView.AdjustedPayload(),
-            LastReceivedTs = componentView.LastReceivedTs,
-            FirstReceivedTs = componentView.FirstReceivedTs,
-            MaxValue = componentView.MaxValue,
-            MinValue = componentView.MinValue,
-            DisplayUnit = componentView.DisplayUnit,
-            DisplayOrder = componentView.DisplayOrder,
-            AdjustmentFunction = componentView.AdjustmentFunction
+            StationUid = componentLast.Station.Uid ?? "unknown",
+            HardwareId = componentLast.HardwareId,
+            Type = componentLast.Type,
+            DisplayName = componentLast.DisplayName,
+            ShortName = componentLast.ShortName,
+            CurrentValue = componentLast.AdjustedPayload(),
+            LastReceivedTs = componentLast.LastReceivedTs,
+            FirstReceivedTs = componentLast.FirstReceivedTs,
+            MaxValue = componentLast.MaxValue,
+            MinValue = componentLast.MinValue,
+            DisplayUnit = componentLast.DisplayUnit,
+            DisplayOrder = componentLast.DisplayOrder,
+            AdjustmentFunction = componentLast.AdjustmentFunction
         };
     }
     

@@ -68,7 +68,7 @@ Inherits LobBase.LobWebApplication
 	#tag Method, Flags = &h21
 		Private Sub DataReloadTimerAction(sender as Object)
 		  // reload stations from controller api 
-		  Self.DataSvc.ReadAndCacheStationsAndComponents()
+		  Self.DataSvc.ReadAndCacheStationsAndComponents(False, App.ConfigValue("DataReload.DoAsync", true).BooleanValue)
 		End Sub
 	#tag EndMethod
 
@@ -101,9 +101,6 @@ Inherits LobBase.LobWebApplication
 		      If request.Path.BeginsWith("api/update/realtime/") Then
 		        response.Status = HandleUpdateComponentValueRequest(request, response)
 		        
-		      ElseIf request.Path = "api/reCacheStations" Then
-		        response.Status = HandleReloadDataRequest(request, response)
-		        
 		      Else
 		        // invalid request
 		        Log.Warning("Unsupported (400) request to path: " + request.Path + "", CurrentMethodName)
@@ -119,7 +116,7 @@ Inherits LobBase.LobWebApplication
 		    End
 		    
 		  Catch e As RuntimeException
-		    Log.Error("Error (500) while processing api request to '" + request.Path + "': [" + Str(e.ErrorNumber) + "] " + e.Message + " (" + String.FromArray(e.Stack, "; "), CurrentMethodName)
+		    Log.Error("Error (500) while processing api request to '" + request.Path, e, CurrentMethodName)
 		    response.Status = 500
 		    
 		  End
@@ -132,8 +129,8 @@ Inherits LobBase.LobWebApplication
 		  Try
 		    Var mgmtSvc As New ManagementApiService
 		    return mgmtSvc.ProcessApiRequest(request, response)
-		  Catch error As RuntimeException
-		    Log.Error("Error on path=" + request.Path + " [" + Str(error.ErrorNumber) + "] " + error.Message + " | " + String.FromArray(error.Stack, "; "), CurrentMethodName)
+		  Catch e As RuntimeException
+		    Log.Error("Error on path=" + request.Path, e, CurrentMethodName)
 		    Return 500
 		  End
 		End Function
@@ -146,17 +143,6 @@ Inherits LobBase.LobWebApplication
 		  // se monibot.io for details abount monibot
 		  Var backendStatus As BackendStatusInfo = Self.DataSvc.GetBackendStatusInfo
 		  response.Write("ControllerUp=" + backendStatus.ControllerUp.ToString)
-		  Return 200
-		End Function
-	#tag EndMethod
-
-	#tag Method, Flags = &h21
-		Private Function HandleReloadDataRequest(requets as WebRequest, response as WebResponse) As integer
-		  // reload stations and components from controller api
-		  // called frequently to decouple frontend requests from backend logic
-		  Self.DataSvc.ReadAndCacheStationsAndComponents
-		  
-		  // return http status success
 		  Return 200
 		End Function
 	#tag EndMethod
@@ -189,8 +175,8 @@ Inherits LobBase.LobWebApplication
 		      End
 		    End
 		    Return 400
-		  Catch error As RuntimeException
-		    Log.Error("Error on path=" + request.Path + " [" + Str(error.ErrorNumber) + "] " + error.Message + " | " + String.FromArray(error.Stack, "; "), CurrentMethodName)
+		  Catch e As RuntimeException
+		    Log.Error("Error on path=" + request.Path , e, CurrentMethodName)
 		    Return 501
 		  End
 		End Function

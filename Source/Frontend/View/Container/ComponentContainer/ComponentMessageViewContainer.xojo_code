@@ -208,6 +208,7 @@ End
 
 	#tag Method, Flags = &h0
 		Sub Constructor()
+		  Super.Constructor
 		  Self.Components.RemoveAll
 		  self.Style.Value("width") = "100%"
 		End Sub
@@ -319,8 +320,7 @@ End
 #tag Events btnInfo
 	#tag Event
 		Sub Pressed()
-		  Var container As New AlertInfoContainer
-		  container.Render(Station)
+		  Var container As New AlertInfoContainer(Station)
 		  container.ShowPopover(Self)
 		End Sub
 	#tag EndEvent

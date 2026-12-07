@@ -1,5 +1,5 @@
 #tag Module
- Attributes ( "@Guid" = "9EAC44D8-DF52-4CCD-9682-D03904F6F013", "@Version" = "1.1.1", "@Author" = "Stefan Watermann", "@Copyright" = "(c)2023 watermann IT, Germany", "@Depends" = "File", "@Description" = "Drop-In Modul erweitert die WebApplication Klasse um Methoden eine Configuration-Datei zu verwalten." ) Protected Module WebConfiguration
+ Attributes ( "@Guid" = "9EAC44D8-DF52-4CCD-9682-D03904F6F013", "@Version" = "1.1.2", "@Author" = "Stefan Watermann", "@Copyright" = "(c)2023 watermann IT, Germany", "@Depends" = "File", "@Description" = "Drop-In Modul erweitert die WebApplication Klasse um Methoden eine Configuration-Datei zu verwalten." ) Protected Module WebConfiguration
 	#tag CompatibilityFlags = ( TargetConsole and ( Target32Bit or Target64Bit ) ) or ( TargetWeb and ( Target32Bit or Target64Bit ) ) or ( TargetDesktop and ( Target32Bit or Target64Bit ) ) or ( TargetIOS and ( Target64Bit ) ) or ( TargetAndroid and ( Target64Bit ) )
 	#tag Method, Flags = &h0
 		Function ConfigValue(extends app as WebApplication, key as string, defaultValue as Variant = "") As Variant
@@ -66,6 +66,8 @@
 		      Var value As String = line.Right(line.length - indexSeparator - 1).Trim
 		      
 		      mKeyValueList.Value(key) = value
+		      
+		      System.Log(System.LogLevelDebug, "config: " + key + "=" + value)
 		      
 		    End
 		    

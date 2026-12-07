@@ -40,8 +40,8 @@ Begin WebContainer ToolbarContainer
       LockBottom      =   False
       LockedInPosition=   True
       LockHorizontal  =   False
-      LockLeft        =   False
-      LockRight       =   True
+      LockLeft        =   True
+      LockRight       =   False
       LockTop         =   True
       LockVertical    =   False
       Outlined        =   False
@@ -72,8 +72,8 @@ Begin WebContainer ToolbarContainer
       LockBottom      =   False
       LockedInPosition=   True
       LockHorizontal  =   False
-      LockLeft        =   False
-      LockRight       =   True
+      LockLeft        =   True
+      LockRight       =   False
       LockTop         =   True
       LockVertical    =   False
       Outlined        =   False
@@ -104,8 +104,8 @@ Begin WebContainer ToolbarContainer
       LockBottom      =   False
       LockedInPosition=   True
       LockHorizontal  =   False
-      LockLeft        =   False
-      LockRight       =   True
+      LockLeft        =   True
+      LockRight       =   False
       LockTop         =   True
       LockVertical    =   False
       Outlined        =   False
@@ -124,7 +124,7 @@ Begin WebContainer ToolbarContainer
    Begin WebButton btnCurrentUser
       AllowAutoDisable=   False
       Cancel          =   False
-      Caption         =   "-"
+      Caption         =   "..."
       ControlID       =   ""
       CSSClasses      =   "header-toolbar-userlink"
       Default         =   False
@@ -136,8 +136,8 @@ Begin WebContainer ToolbarContainer
       LockBottom      =   False
       LockedInPosition=   False
       LockHorizontal  =   False
-      LockLeft        =   False
-      LockRight       =   True
+      LockLeft        =   True
+      LockRight       =   False
       LockTop         =   True
       LockVertical    =   False
       Outlined        =   False
@@ -148,7 +148,7 @@ Begin WebContainer ToolbarContainer
       Tooltip         =   ""
       Top             =   0
       Visible         =   True
-      Width           =   160
+      Width           =   187
       _mPanelIndex    =   -1
    End
 End
@@ -159,7 +159,6 @@ End
 		Sub Refresh()
 		  btnHome.Visible = Session.Authenticator.IsAuthenticatedUser
 		  btnMap.Visible = Session.Authenticator.IsAuthenticatedUser
-		  //btnReload.Visible = Session.Authenticator.IsAuthenticatedUser
 		  
 		  If Session.CurrentPage <> Nil Then
 		    btnLogonLogOff.Visible = Session.CurrentPage.Name <> "PageLogon" and session.CurrentPage.Name <> "PagePasswordReset"

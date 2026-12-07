@@ -96,20 +96,24 @@ End
 #tag Events BackendStatusTimer
 	#tag Event
 		Sub Run()
-		  Var c As Color = &c91919100
-		  
-		  Try
-		    Var bsi As BackendStatusInfo = App.DataSvc.GetBackendStatusInfo
-		    If Not bsi.ControllerUp Or Not bsi.WatchdogUp Then
-		      c = &cFF803D00
+		  If Self.Page = Session.CurrentPage Then
+		    
+		    Var c As Color = &c91919100
+		    
+		    Try
+		      Var bsi As BackendStatusInfo = App.DataSvc.GetBackendStatusInfo
+		      If Not bsi.ControllerUp Or Not bsi.WatchdogUp Then
+		        c = &cFF803D00
+		      End
+		    Catch ex As RuntimeException
+		      c = &cFF483D00
+		      // no access to backendApi means offline, return default values as set above
+		      // exception is not valuable at this stage
 		    End
-		  Catch ex As RuntimeException
-		    c = &cFF483D00
-		    // no access to backendApi means offline, return default values as set above
-		    // exception is not valuable at this stage
-		  End
-		  
-		  Label1.TextColor = c
+		    
+		    Label1.TextColor = c
+		    
+		  end
 		End Sub
 	#tag EndEvent
 #tag EndEvents

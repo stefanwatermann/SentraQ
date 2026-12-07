@@ -21,7 +21,7 @@ public class DatabaseContext : DbContext
     public DbSet<Station> Stations { get; init; }
     public DbSet<StationView> StationsView { get; init; }
     public DbSet<Component> Components { get; init; }
-    public DbSet<ComponentView> ComponentsView { get; init; }
+    public DbSet<ComponentLast> ComponentsLast { get; init; }
     public DbSet<Setting> Settings { get; init; }
     public DbSet<Alert> Alerts { get; init; }
     public DbSet<AlertView> AlertsView { get; init; }

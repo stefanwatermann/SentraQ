@@ -57,6 +57,7 @@ Protected Class ManagementApiService
 		  
 		  Self.CurrentRequest = request
 		  Self.CurrentResponse = response
+		  
 		  return RouteRequest
 		End Function
 	#tag EndMethod
@@ -180,6 +181,7 @@ Protected Class ManagementApiService
 		  
 		  // no handler found, invalid request
 		  Log.Warning(Self.CurrentRequest.Method + " call to not existing management-api path=" + Self.CurrentRequest.Path, CurrentMethodName)
+		  
 		  return 404
 		End Function
 	#tag EndMethod

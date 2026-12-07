@@ -14,7 +14,7 @@ using SentraqCommon.MqttSender;
 using SentraqCommon.Security;
 using SentraqCommon.Services;
 
-[assembly: AssemblyVersion("1.2.1.151")]
+[assembly: AssemblyVersion("1.2.1.155")]
 
 namespace SentraqApi;
 
@@ -41,8 +41,7 @@ internal static class Program
                 // datetime serialization
                 options.JsonSerializerOptions.Converters.Add(new SimpleDateTimeConverter());
             });
-
-            builder.Services.AddScoped<CacheService>();
+            
             builder.Services.AddScoped<SettingService>();
             builder.Services.AddScoped<StationService>();
             builder.Services.AddScoped<AggregationService>();
@@ -75,7 +74,6 @@ internal static class Program
                 options.UseNpgsql(Decrypt.PasswordInConnectionString(connStr, Secrets.EncryptionPwd));
             }, ServiceLifetime.Transient);
             
-            // Singleton services should use the DbContextFactory to ensure to use fresh DbContext always
             builder.Services.AddDbContextFactory<DatabaseContext>(options =>
             {
                 options.UseNpgsql(Decrypt.PasswordInConnectionString(connStr, Secrets.EncryptionPwd));

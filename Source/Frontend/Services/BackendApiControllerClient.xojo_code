@@ -2,25 +2,30 @@
 Protected Class BackendApiControllerClient
 	#tag Method, Flags = &h0
 		Sub Constructor()
-		  Self.MyUrlConnection = New URLConnection
-		  Self.MyUrlConnection.RequestHeader(kControllerApiAuthKeyHeaderName) = Self.ControllerApiAuthKeyValue
+		  
 		End Sub
 	#tag EndMethod
 
 	#tag Method, Flags = &h0
 		Function Delete(path as string, executingLogin as string = "") As String
+		  Log.Debug("Call to DELETE " + path, CurrentMethodName)
+		  
+		  Var response As String
+		  
 		  path = If(path.BeginsWith("/"), path, "/" + path)
 		  
 		  Var url As String = Self.ControllerApiUrl + "/api" + path
 		  
+		  Var client As URLConnection = GetHttpClient
+		  
 		  If executingLogin <> "" Then
-		    self.MyUrlConnection.RequestHeader("X-LOGIN") = executingLogin
+		    client.RequestHeader("X-LOGIN") = executingLogin
 		  End
 		  
-		  Var response As String = Self.MyUrlConnection.SendSync("DELETE", url)
+		  response = client.SendSync("DELETE", url)
 		  
-		  If Self.HTTPStatusCode <> 200 Then
-		    Raise New RuntimeException("DELETE request to '" + url + "'failed: [" + Str(Self.HttpStatusCode) + "] " + response)
+		  If client.HTTPStatusCode <> 200 Then
+		    Raise New RuntimeException("DELETE request to '" + url + "'failed: [" + Str(client.HttpStatusCode) + "] " + response)
 		  End
 		  
 		  Return response
@@ -29,40 +34,58 @@ Protected Class BackendApiControllerClient
 
 	#tag Method, Flags = &h0
 		Function Get(path as string) As string
+		  Log.Debug("Call to GET " + path, CurrentMethodName)
+		  
 		  // backend-api must be online and configured correctly
+		  Var response As String
 		  
 		  path = If(path.BeginsWith("/"), path, "/" + path)
 		  
 		  Var url As String = Self.ControllerApiUrl + "/api" + path
 		  
-		  Var response As String = Self.MyUrlConnection.SendSync("GET", url)
+		  var client as URLConnection = GetHttpClient
+		  response = client.SendSync("GET", url, 30)
 		  
-		  If Self.HTTPStatusCode <> 200 Then
-		    Raise New RuntimeException("GET request to '" + url + "'failed: [" + Str(Self.HttpStatusCode) + "] " + response)
+		  If client.HTTPStatusCode <> 200 Then
+		    Raise New RuntimeException("GET request to '" + url + "'failed: [" + Str(client.HttpStatusCode) + "] " + response)
 		  End
 		  
 		  Return response
 		End Function
 	#tag EndMethod
 
+	#tag Method, Flags = &h21
+		Private Function GetHttpClient() As URLConnection
+		  Var client As New URLConnection
+		  client.RequestHeader(kControllerApiAuthKeyHeaderName) = Self.ControllerApiAuthKeyValue
+		  return client
+		End Function
+	#tag EndMethod
+
 	#tag Method, Flags = &h0
 		Function Post(path as string, data as JSONItem, executingLogin as string = "") As String
+		  Log.Debug("Call to POST " + path, CurrentMethodName)
+		  
+		  Var response As String
+		  
 		  path = If(path.BeginsWith("/"), path, "/" + path)
 		  
 		  Var url As String = Self.ControllerApiUrl + "/api" + path
 		  
+		  Var client As URLConnection = GetHttpClient
+		  
 		  If data <> Nil Then
-		    Self.MyUrlConnection.SetRequestContent(data.ToString, "application/json")
+		    client.SetRequestContent(data.ToString, "application/json")
 		  End
 		  
 		  If executingLogin <> "" Then
-		    self.MyUrlConnection.RequestHeader("X-LOGIN") = executingLogin
+		    client.RequestHeader("X-LOGIN") = executingLogin
 		  End
 		  
-		  Var response As String = Self.MyUrlConnection.SendSync("POST", url)
+		  response = client.SendSync("POST", url)
 		  
-		  If Self.HTTPStatusCode <> 200 Then
-		    Raise New RuntimeException("POST request to '" + url + "'failed: [" + Str(Self.HttpStatusCode) + "] " + response)
+		  If client.HTTPStatusCode <> 200 Then
+		    Raise New RuntimeException("POST request to '" + url + "'failed: [" + Str(client.HttpStatusCode) + "] " + response)
 		  End
 		  
 		  Return response
@@ -71,22 +94,28 @@ Protected Class BackendApiControllerClient
 
 	#tag Method, Flags = &h0
 		Function Post(path as string, data as string, executingLogin as string = "") As String
+		  Log.Debug("Call to POST " + path, CurrentMethodName)
+		  
+		  Var response As String
+		  
 		  path = If(path.BeginsWith("/"), path, "/" + path)
 		  
 		  Var url As String = Self.ControllerApiUrl + "/api" + path
 		  
+		  Var client As URLConnection = GetHttpClient
+		  
 		  If data <> "" Then
-		    Self.MyUrlConnection.SetRequestContent("""" + data.ReplaceAll("""", "\""") + """", "application/json")
+		    client.SetRequestContent("""" + data.ReplaceAll("""", "\""") + """", "application/json")
 		  End
 		  
 		  If executingLogin <> "" Then
-		    self.MyUrlConnection.RequestHeader("X-LOGIN") = executingLogin
+		    client.RequestHeader("X-LOGIN") = executingLogin
 		  End
 		  
-		  Var response As String = Self.MyUrlConnection.SendSync("POST", url)
+		  response = client.SendSync("POST", url)
 		  
-		  If Self.HTTPStatusCode <> 200 and Self.HTTPStatusCode <> 204 Then
-		    Raise New RuntimeException("POST request to '" + url + "'failed: [" + Str(Self.HttpStatusCode) + "] " + response)
+		  If client.HTTPStatusCode <> 200 And client.HTTPStatusCode <> 204 Then
+		    Raise New RuntimeException("POST request to '" + url + "'failed: [" + Str(client.HttpStatusCode) + "] " + response)
 		  End
 		  
 		  Return response
@@ -115,19 +144,6 @@ Protected Class BackendApiControllerClient
 		#tag EndGetter
 		Private ControllerApiUrl As String
 	#tag EndComputedProperty
-
-	#tag ComputedProperty, Flags = &h0
-		#tag Getter
-			Get
-			  Return Self.MyUrlConnection.HTTPStatusCode
-			End Get
-		#tag EndGetter
-		HttpStatusCode As Integer
-	#tag EndComputedProperty
-
-	#tag Property, Flags = &h21
-		Private MyUrlConnection As URLConnection
-	#tag EndProperty
 
 
 	#tag Constant, Name = kControllerApiAuthKeyHeaderName, Type = String, Dynamic = False, Default = \"X-AUTH-KEY", Scope = Public
@@ -172,14 +188,6 @@ Protected Class BackendApiControllerClient
 			Visible=true
 			Group="Position"
 			InitialValue="0"
-			Type="Integer"
-			EditorType=""
-		#tag EndViewProperty
-		#tag ViewProperty
-			Name="HttpStatusCode"
-			Visible=false
-			Group="Behavior"
-			InitialValue=""
 			Type="Integer"
 			EditorType=""
 		#tag EndViewProperty

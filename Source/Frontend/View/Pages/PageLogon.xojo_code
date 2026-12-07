@@ -72,6 +72,7 @@ Begin LobBase.LobWebPage PageLogon
       CSSClasses      =   "small"
       Enabled         =   True
       FieldType       =   0
+      Format          =   ""
       Height          =   38
       Hint            =   "Benutzername"
       Index           =   -2147483648
@@ -106,6 +107,7 @@ Begin LobBase.LobWebPage PageLogon
       CSSClasses      =   "small"
       Enabled         =   True
       FieldType       =   1
+      Format          =   ""
       Height          =   38
       Hint            =   "Passwort"
       Index           =   -2147483648
@@ -197,7 +199,7 @@ Begin LobBase.LobWebPage PageLogon
       Width           =   200
       _mPanelIndex    =   -1
    End
-   Begin DialogYesNo DialogYesNo1
+   Begin DialogYesNo DialogRequestNewPwd
       ControlCount    =   0
       ControlID       =   ""
       CSSClasses      =   ""
@@ -410,13 +412,14 @@ End
 
 
 	#tag Method, Flags = &h21
-		Private Sub HandleTooManyLogons()
+		Private Function HandleTooManyLogons() As Boolean
 		  If FailedLogonCount > 5 Then
 		    Log.Warning("Too many failed login attempts. Remote-IP: " + Session.RemoteAddress + "; HTTP-Header: " + Session.RawHeaders, Session.SecureSessionId)
 		    Session.CurrentPage = PageNoAccess
+		    return true
 		  End
-		  
-		End Sub
+		  return false
+		End Function
 	#tag EndMethod
 
 	#tag Method, Flags = &h21
@@ -446,16 +449,18 @@ End
 	#tag Event
 		Sub Pressed()
 		  Try
-		    ShowHint("")
+		    if HandleTooManyLogons then return
 		    
-		    HandleTooManyLogons
+		    Var username As String = tbUserName.Text.Sanitize(60)
+		    var password as string = tbPassword.Text.Sanitize(60)
 		    
-		    If tbUserName.Text = "" Or tbPassword.Text = "" Then
+		    If username = "" Or password = "" Then
+		      Session.Authenticator.ClearCurrentUser
 		      ShowHint("Bitte Benutzernamen und Passwort angeben.")
 		      FailedLogonCount = FailedLogonCount + 1
 		      
 		    Else
-		      Session.Authenticator.SetCurrentUser(tbUserName.Text, tbPassword.Text)
+		      Session.Authenticator.SetCurrentUser(username, password)
 		      
 		      If Session.Authenticator.IsAuthenticatedUser Then
 		        Session.WasPasskeyAuthentication = False
@@ -467,17 +472,19 @@ End
 		          GoToURL("#station")
 		        End
 		      Else
+		        Session.Authenticator.ClearCurrentUser
 		        ShowHint("Die Anmeldung hat leider nicht geklappt. Bitte prüfen Sie Ihren Benutzernamen und Ihr Passwort.")
 		        FailedLogonCount = FailedLogonCount + 1
-		        Log.Warning("User logon failed: invalid user/password (FailedLogonCount=" + Str(FailedLogonCount) + ", User=" + tbUserName.Text + ").", Session.SecureSessionId)
+		        Log.Warning("User logon failed: invalid user/password (FailedLogonCount=" + Str(FailedLogonCount) + ", User=" + username + ").", Session.SecureSessionId)
 		      End
 		      
 		    End
 		    
 		  Catch e As RuntimeException
+		    Session.Authenticator.ClearCurrentUser
 		    ShowHint("Es ist ein Fehler aufgetreten. Die Anmeldung hat leider nicht geklappt. Bitte versuchen Sie es später noch einmal.")
 		    FailedLogonCount = FailedLogonCount + 1
-		    Log.Error("User logon failed: " + e.Message + String.FromArray(e.Stack, "; "), Session.SecureSessionId)
+		    Log.Error("User logon failed.", e, Session.SecureSessionId)
 		    
 		  End
 		  
@@ -487,18 +494,26 @@ End
 #tag Events btnNewPwd
 	#tag Event
 		Sub Pressed()
-		  If tbUserName.Text.Length > 1 Then
-		    DialogYesNo1.Show("Möchten Sie Ihr Passwort zurücksetzen? Sie erhalten eine E-Mail mit einem Link und können anschließend ein neues Passwort setzen.")
+		  If HandleTooManyLogons Then Return
+		  
+		  Var username As String = tbUserName.Text.Sanitize(60)
+		  If username.Length > 1 Then
+		    DialogRequestNewPwd.Show("Möchten Sie Ihr Passwort zurücksetzen? Sie erhalten eine E-Mail mit einem Link und können anschließend ein neues Passwort setzen.")
 		  Else
 		    MessageBox("Bitte geben Sie Ihren Benutzernamen an, um ein neues Passwort anzufordern.")
 		  End
 		End Sub
 	#tag EndEvent
 #tag EndEvents
-#tag Events DialogYesNo1
+#tag Events DialogRequestNewPwd
 	#tag Event
 		Sub YesClicked(tag as Variant)
-		  App.DataSvc.UserRequestPasswordReset(tbUserName.Text)
+		  Try
+		    Var username As String = tbUserName.Text.Sanitize(60)
+		    App.DataSvc.UserRequestPasswordReset(username)
+		  Catch e As RuntimeException
+		    Log.Error("Failed to request new password.", e, CurrentMethodName)
+		  end
 		End Sub
 	#tag EndEvent
 #tag EndEvents
@@ -523,7 +538,7 @@ End
 		  Else
 		    ShowHint("Die Anmeldung hat leider nicht geklappt. Bitte prüfen Sie Ihren Passkey oder legen Sie einen neuen Passkey an.")
 		    FailedLogonCount = FailedLogonCount + 1
-		    Log.Warning("User logon failed: invalid passkey (FailedLogonCount=" + Str(FailedLogonCount) + ", User=" + tbUserName.Text + ").", Session.SecureSessionId)
+		    Log.Warning("User logon failed: invalid passkey (FailedLogonCount=" + Str(FailedLogonCount) + ", User=" + tbUserName.Text.Sanitize(60) + ").", Session.SecureSessionId)
 		  End
 		End Sub
 	#tag EndEvent
@@ -553,6 +568,8 @@ End
 #tag Events btnPasskeyLogon
 	#tag Event
 		Sub Pressed()
+		  If HandleTooManyLogons Then Return
+		  
 		  PasskeyAuthentication.Authenticate
 		End Sub
 	#tag EndEvent
@@ -570,7 +587,7 @@ End
 		  Try
 		    ShowHint("")
 		    
-		    HandleTooManyLogons
+		    if HandleTooManyLogons then return
 		    
 		    If username = "" Or password = "" Then
 		      ShowHint("Bitte Benutzernamen und Passwort angeben.")
@@ -605,7 +622,7 @@ End
 		  Catch e As RuntimeException
 		    ShowHint("Es ist ein Fehler aufgetreten. Die Anmeldung hat leider nicht geklappt. Bitte versuchen Sie es später noch einmal.")
 		    FailedLogonCount = FailedLogonCount + 1
-		    Log.Error("User logon failed: " + e.Message + String.FromArray(e.Stack, "; "), Session.SecureSessionId)
+		    Log.Error("User logon failed.", e, Session.SecureSessionId)
 		    
 		  Finally
 		    Session.Authenticator.ClearCurrentUser

@@ -53,13 +53,13 @@ public class UserController(
         if (newPwdHash == null)
             throw new KeyNotFoundException($"Key {nameof(newPwdHash)} not found in JSON data.");
         
-        passwordService.SetNewPassword(login.Sanitize(10), newPwdHash.ToString());
+        passwordService.SetNewPassword(login.Sanitize(10), newPwdHash.ToString().Sanitize(1000));
     }
     
     [HttpGet("byResetCode/{resetCode}")]
     public Api.User UserByPasswordReset(string resetCode)
     {
-        return UserMapper.Map(passwordService.GetUserByPasswordResetCode(resetCode));
+        return UserMapper.Map(passwordService.GetUserByPasswordResetCode(resetCode.Sanitize(100)));
     }
     
     [HttpPost("requestPasskey/{login}")]
@@ -71,7 +71,7 @@ public class UserController(
     [HttpGet("byPasskeyRequestCode/{resetCode}")]
     public Api.User UserByPasskeyResetCode(string resetCode)
     {
-        return UserMapper.Map(passwordService.GetUserByPasskeyRequestCode(resetCode));
+        return UserMapper.Map(passwordService.GetUserByPasskeyRequestCode(resetCode.Sanitize(100)));
     }
     
     [HttpPost("setNewPasskey/{login}")]

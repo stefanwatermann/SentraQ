@@ -14,7 +14,7 @@ using SentraqCommon.Security;
 using SentraqCommon.Services;
 using SentraqWatchdog.Services;
 
-[assembly: AssemblyVersion("1.2.1.150")]
+[assembly: AssemblyVersion("1.2.1.155")]
 
 namespace SentraqWatchdog;
 

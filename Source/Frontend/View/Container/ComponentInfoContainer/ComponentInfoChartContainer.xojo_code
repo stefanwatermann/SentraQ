@@ -183,7 +183,7 @@ Begin WebContainer ComponentInfoChartContainer
       LockVertical    =   False
       Multiline       =   False
       PanelIndex      =   0
-      Scope           =   0
+      Scope           =   2
       TabIndex        =   5
       TabStop         =   True
       Text            =   "X"
@@ -196,18 +196,59 @@ Begin WebContainer ComponentInfoChartContainer
       Width           =   30
       _mPanelIndex    =   -1
    End
+   Begin WebProgressWheel ProgressWheel1
+      Colorize        =   True
+      ControlID       =   ""
+      CSSClasses      =   ""
+      Enabled         =   True
+      Height          =   32
+      Index           =   -2147483648
+      Indicator       =   ""
+      Left            =   284
+      LockBottom      =   False
+      LockedInPosition=   False
+      LockHorizontal  =   False
+      LockLeft        =   True
+      LockRight       =   False
+      LockTop         =   True
+      LockVertical    =   False
+      PanelIndex      =   0
+      Scope           =   2
+      SVGColor        =   &c91919100
+      SVGData         =   ""
+      TabIndex        =   6
+      TabStop         =   True
+      Tooltip         =   ""
+      Top             =   199
+      Visible         =   True
+      Width           =   32
+      _mPanelIndex    =   -1
+   End
 End
 #tag EndWebContainerControl
 
 #tag WindowCode
-	#tag Method, Flags = &h0
-		Sub Render(component as ComponentModel)
-		  Self.Component = component
-		  Self.BarChartContainer1.Render(Self.Component)
+	#tag Event
+		Sub Opening()
 		  Self.lbName.Text = Self.Component.DisplayName + " (" + Self.Component.HardwareId + ")"
 		  Self.lbLastValueTs.Text = "Letzter Wert: " + LastValue + "  empfangen " + LastReceived
-		  self.lbDisplayUnit.text = "Einheit: " + Self.Component.DisplayUnit
-		  
+		  Self.lbDisplayUnit.Text = "Einheit: " + Self.Component.DisplayUnit
+		  ProgressWheel1.Visible = True
+		End Sub
+	#tag EndEvent
+
+	#tag Event
+		Sub Shown()
+		  Self.BarChartContainer1.Render(Self.Component)
+		  ProgressWheel1.Visible = false
+		End Sub
+	#tag EndEvent
+
+
+	#tag Method, Flags = &h0
+		Sub Constructor(component as ComponentModel)
+		  Super.Constructor
+		  Self.Component = component
 		End Sub
 	#tag EndMethod
 

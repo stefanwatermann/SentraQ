@@ -147,7 +147,7 @@ Begin WebDialog DialogExport
       Scope           =   2
       TabIndex        =   3
       TabStop         =   True
-      Text            =   "Empfangene Daten oder Störungen im Semikolon separierten Format exportieren. "
+      Text            =   "Daten oder Störungen als Semikolon getrennte Datei (csv) exportieren. "
       TextAlignment   =   0
       TextColor       =   &c5E5E5E00
       Tooltip         =   ""
@@ -186,7 +186,7 @@ End
 #tag Events lbCaption
 	#tag Event
 		Sub Opening()
-		  me.Text = "<raw><i class='bi bi-download'></i>&nbsp;</raw>Daten exportieren"
+		  //me.Text = "<raw><i class='bi bi-download'></i>&nbsp;</raw>Daten exportieren"
 		End Sub
 	#tag EndEvent
 #tag EndEvents

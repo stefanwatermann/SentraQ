@@ -15,7 +15,7 @@ using SentraqCommon.Services;
 using SentraqController.MessageHandler;
 using SentraqController.Services;
 
-[assembly: AssemblyVersion("1.2.1.150")]
+[assembly: AssemblyVersion("1.2.1.155")]
 
 namespace SentraqController;
 

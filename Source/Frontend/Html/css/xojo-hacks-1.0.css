@@ -30,6 +30,11 @@ table > tbody > tr.selected > * {
 	font-size: 0.8em;
 }
 
+div.dts div.dt-scroll-body, div.dts div.dataTables_scrollBody {
+	background: none !important;
+	background-color: #f2f2f2 !important;
+}
+
 .btn-white {
     --bs-btn-color: #000;
     --bs-btn-bg: #fff;
@@ -95,6 +100,21 @@ div.maplibregl-marker {
 
 div.maplibregl-popup {
 	font-size: 1.2em;
-	padding: 10px;
+	padding: 10px;s
 	font-family: Arial;
+}
+
+div.popover-arrow {
+	/* little triangle hidden, because the error popup looks ugly with it. */
+	visibility: hidden;
+}
+
+.XojoDialog > .modal > .modal-dialog > .modal-content {
+	/* with XOJO 2026r3 dialogs do cutoff elements. this breaks the station-list popup in the export dialog. */
+	overflow: initial !important;
+}
+
+.XojoContainer.overflow-initial {
+	/* with XOJO 2026r3 scrolling does not work as before because of overflow=hidden. */
+	overflow: initial !important;
 }

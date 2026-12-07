@@ -273,7 +273,7 @@ End
 #tag Events RefreshIconsTimer
 	#tag Event
 		Sub Run()
-		  Log.Debug(CurrentMethodName, CurrentMethodName)
+		  Log.Debug("PageMapView refresh-timer executed.", Session.SecureSessionId)
 		  
 		  For Each station As StationModel In App.DataSvc.Stations
 		    Var location As WebMapLocation = MapViewer1.GetLocationByStationsUid(station.Uid)
@@ -296,7 +296,7 @@ End
 		  If SaveClientPrefsRequired Then
 		    SaveClientPrefsRequired = false
 		    Session.SaveUserClientPrefs
-		  end
+		  End
 		End Sub
 	#tag EndEvent
 #tag EndEvents

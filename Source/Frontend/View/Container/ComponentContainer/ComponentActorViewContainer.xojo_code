@@ -201,6 +201,7 @@ End
 #tag WindowCode
 	#tag Method, Flags = &h0
 		Sub Constructor(component as ComponentModel)
+		  Super.Constructor
 		  Self.MyComponent = component
 		End Sub
 	#tag EndMethod
@@ -236,14 +237,14 @@ End
 		    
 		    If Not WasBackendChange Then
 		      
-		      // Switch in den Wartezustand versetzen, um auf Bestätigung des zu Warten
+		      // Switch in den Wartezustand versetzen und auf Bestätigung der Hardware warten
 		      Switch1.Enabled = False
 		      lbWaitForResponse.Visible = True
 		      MyComponent.CurrentValue = If(value, 1, 0)
 		      LastChangedByUser = DateTime.Now.SubtractInterval(0,0,0,0,0,1)   // eine Sekunde abziehen, da die Anwtwort von der Steuerung schnell kommen kann.
 		      
 		      // Wert senden
-		      App.DataSvc.SetComponentValue(MyComponent.HardwareId, if(value, "1", "0"), Session.CurrentUser.Login)
+		      App.DataSvc.SetComponentValue(MyComponent.HardwareId, If(value, "1", "0"), Session.CurrentUser.Login)
 		      
 		    End
 		    
@@ -314,8 +315,7 @@ End
 #tag Events btnInfo
 	#tag Event
 		Sub Pressed()
-		  Var container As New ComponentInfoChartContainer
-		  container.Render(MyComponent)
+		  Var container As New ComponentInfoChartContainer(MyComponent)
 		  container.ShowPopover(Me)
 		End Sub
 	#tag EndEvent

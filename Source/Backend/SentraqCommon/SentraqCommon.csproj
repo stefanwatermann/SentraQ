@@ -5,7 +5,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <AssemblyVersion></AssemblyVersion>
-        <FileVersion>1.2.1.151</FileVersion>
+        <FileVersion>1.2.1.155</FileVersion>
     </PropertyGroup>
 
     <ItemGroup>

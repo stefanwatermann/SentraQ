@@ -24,7 +24,6 @@ Begin WebContainer ComponentViewFillLevelContainer Implements IEmbeddableViewCon
    Width           =   380
    _mDesignHeight  =   0
    _mDesignWidth   =   0
-   _mName          =   ""
    _mPanelIndex    =   -1
    Begin WebLabel lbDisplayName
       BindProperty    =   "DisplayName"
@@ -121,7 +120,7 @@ Begin WebContainer ComponentViewFillLevelContainer Implements IEmbeddableViewCon
       TabIndex        =   2
       TabStop         =   True
       Tooltip         =   ""
-      Top             =   55
+      Top             =   50
       Value           =   10
       Visible         =   True
       Width           =   340
@@ -198,6 +197,7 @@ End
 #tag WindowCode
 	#tag Method, Flags = &h0
 		Sub Constructor(component as ComponentModel)
+		  Super.Constructor
 		  Self.MyComponent = component
 		  Self.ProgressBar1.MaximumValue = component.MaxValue
 		End Sub
@@ -238,8 +238,7 @@ End
 #tag Events btnInfo
 	#tag Event
 		Sub Pressed()
-		  Var container As New ComponentInfoChartContainer
-		  container.Render(MyComponent)
+		  Var container As New ComponentInfoChartContainer(MyComponent)
 		  container.ShowPopover(Me)
 		End Sub
 	#tag EndEvent

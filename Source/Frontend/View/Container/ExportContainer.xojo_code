@@ -97,6 +97,7 @@ Begin WebContainer ExportContainer
    End
    Begin WebDatePicker dtFrom
       AllowKeyboardEntry=   True
+      Caption         =   ""
       ControlID       =   ""
       CSSClasses      =   ""
       DisplayFormat   =   0
@@ -162,6 +163,7 @@ Begin WebContainer ExportContainer
    End
    Begin WebDatePicker dtTo
       AllowKeyboardEntry=   True
+      Caption         =   ""
       ControlID       =   ""
       CSSClasses      =   ""
       DisplayFormat   =   0
@@ -360,7 +362,7 @@ Begin WebContainer ExportContainer
    Begin WebButton btnExport
       AllowAutoDisable=   False
       Cancel          =   False
-      Caption         =   "Exportieren als CSV Datei"
+      Caption         =   "Exportieren"
       ControlID       =   ""
       CSSClasses      =   ""
       Default         =   False
@@ -548,8 +550,6 @@ End
 #tag Events btnStations
 	#tag Event
 		Sub Pressed()
-		  
-		  
 		  Var popup As New SelectableStationListContainer(Self.SelectedStationUids)
 		  AddHandler popup.OkPressed, AddressOf StationListOkPressed
 		  popup.ShowPopover(me)

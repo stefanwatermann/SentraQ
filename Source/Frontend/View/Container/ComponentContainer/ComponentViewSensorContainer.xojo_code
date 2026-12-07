@@ -184,10 +184,240 @@ Begin WebContainer ComponentViewSensorContainer Implements IEmbeddableViewContai
       TabIndex        =   5
       TabStop         =   True
       Tooltip         =   ""
-      Top             =   50
+      Top             =   55
       Value           =   50
       Visible         =   True
       Width           =   340
+      _mPanelIndex    =   -1
+   End
+   Begin WebSeparator Separator1
+      ControlID       =   ""
+      CSSClasses      =   ""
+      Enabled         =   True
+      Height          =   12
+      Index           =   -2147483648
+      Indicator       =   ""
+      Left            =   25
+      LockBottom      =   False
+      LockedInPosition=   True
+      LockHorizontal  =   False
+      LockLeft        =   True
+      LockRight       =   False
+      LockTop         =   True
+      LockVertical    =   False
+      PanelIndex      =   0
+      Scope           =   2
+      TabIndex        =   6
+      TabStop         =   True
+      Tooltip         =   ""
+      Top             =   42
+      Visible         =   True
+      Width           =   1
+      _mPanelIndex    =   -1
+   End
+   Begin WebSeparator Separator2
+      ControlID       =   ""
+      CSSClasses      =   ""
+      Enabled         =   True
+      Height          =   12
+      Index           =   -2147483648
+      Indicator       =   0
+      Left            =   355
+      LockBottom      =   False
+      LockedInPosition=   True
+      LockHorizontal  =   False
+      LockLeft        =   True
+      LockRight       =   False
+      LockTop         =   True
+      LockVertical    =   False
+      PanelIndex      =   0
+      Scope           =   2
+      TabIndex        =   7
+      TabStop         =   True
+      Tooltip         =   ""
+      Top             =   42
+      Visible         =   True
+      Width           =   1
+      _mPanelIndex    =   -1
+   End
+   Begin WebSeparator Separator3
+      ControlID       =   ""
+      CSSClasses      =   ""
+      Enabled         =   True
+      Height          =   12
+      Index           =   -2147483648
+      Indicator       =   0
+      Left            =   190
+      LockBottom      =   False
+      LockedInPosition=   True
+      LockHorizontal  =   False
+      LockLeft        =   True
+      LockRight       =   False
+      LockTop         =   True
+      LockVertical    =   False
+      PanelIndex      =   0
+      Scope           =   2
+      TabIndex        =   8
+      TabStop         =   True
+      Tooltip         =   ""
+      Top             =   42
+      Visible         =   True
+      Width           =   1
+      _mPanelIndex    =   -1
+   End
+   Begin WebSeparator Separator4
+      ControlID       =   ""
+      CSSClasses      =   ""
+      Enabled         =   True
+      Height          =   8
+      Index           =   -2147483648
+      Indicator       =   0
+      Left            =   105
+      LockBottom      =   False
+      LockedInPosition=   True
+      LockHorizontal  =   False
+      LockLeft        =   True
+      LockRight       =   False
+      LockTop         =   True
+      LockVertical    =   False
+      PanelIndex      =   0
+      Scope           =   2
+      TabIndex        =   9
+      TabStop         =   True
+      Tooltip         =   ""
+      Top             =   46
+      Visible         =   True
+      Width           =   1
+      _mPanelIndex    =   -1
+   End
+   Begin WebSeparator Separator5
+      ControlID       =   ""
+      CSSClasses      =   ""
+      Enabled         =   True
+      Height          =   8
+      Index           =   -2147483648
+      Indicator       =   0
+      Left            =   275
+      LockBottom      =   False
+      LockedInPosition=   True
+      LockHorizontal  =   False
+      LockLeft        =   True
+      LockRight       =   False
+      LockTop         =   True
+      LockVertical    =   False
+      PanelIndex      =   0
+      Scope           =   2
+      TabIndex        =   10
+      TabStop         =   True
+      Tooltip         =   ""
+      Top             =   46
+      Visible         =   True
+      Width           =   1
+      _mPanelIndex    =   -1
+   End
+   Begin WebLabel lbMin
+      Bold            =   False
+      ControlID       =   ""
+      CSSClasses      =   ""
+      Enabled         =   True
+      FontName        =   ""
+      FontSize        =   10.0
+      Height          =   15
+      HTMLElement     =   0
+      Index           =   -2147483648
+      Indicator       =   ""
+      Italic          =   False
+      Left            =   29
+      LockBottom      =   False
+      LockedInPosition=   True
+      LockHorizontal  =   False
+      LockLeft        =   True
+      LockRight       =   False
+      LockTop         =   True
+      LockVertical    =   False
+      Multiline       =   False
+      PanelIndex      =   0
+      Scope           =   2
+      TabIndex        =   11
+      TabStop         =   True
+      Text            =   "0"
+      TextAlignment   =   1
+      TextColor       =   &c79797900
+      Tooltip         =   ""
+      Top             =   40
+      Underline       =   False
+      Visible         =   True
+      Width           =   50
+      _mPanelIndex    =   -1
+   End
+   Begin WebLabel lbMax
+      Bold            =   False
+      ControlID       =   ""
+      CSSClasses      =   ""
+      Enabled         =   True
+      FontName        =   ""
+      FontSize        =   10.0
+      Height          =   15
+      HTMLElement     =   0
+      Index           =   -2147483648
+      Indicator       =   0
+      Italic          =   False
+      Left            =   301
+      LockBottom      =   False
+      LockedInPosition=   True
+      LockHorizontal  =   False
+      LockLeft        =   True
+      LockRight       =   False
+      LockTop         =   True
+      LockVertical    =   False
+      Multiline       =   False
+      PanelIndex      =   0
+      Scope           =   2
+      TabIndex        =   12
+      TabStop         =   True
+      Text            =   "0"
+      TextAlignment   =   3
+      TextColor       =   &c79797900
+      Tooltip         =   ""
+      Top             =   40
+      Underline       =   False
+      Visible         =   True
+      Width           =   50
+      _mPanelIndex    =   -1
+   End
+   Begin WebLabel lbMiddle
+      Bold            =   False
+      ControlID       =   ""
+      CSSClasses      =   ""
+      Enabled         =   True
+      FontName        =   ""
+      FontSize        =   10.0
+      Height          =   15
+      HTMLElement     =   0
+      Index           =   -2147483648
+      Indicator       =   0
+      Italic          =   False
+      Left            =   194
+      LockBottom      =   False
+      LockedInPosition=   True
+      LockHorizontal  =   False
+      LockLeft        =   True
+      LockRight       =   False
+      LockTop         =   True
+      LockVertical    =   False
+      Multiline       =   False
+      PanelIndex      =   0
+      Scope           =   2
+      TabIndex        =   13
+      TabStop         =   True
+      Text            =   "0"
+      TextAlignment   =   1
+      TextColor       =   &c79797900
+      Tooltip         =   ""
+      Top             =   40
+      Underline       =   False
+      Visible         =   True
+      Width           =   50
       _mPanelIndex    =   -1
    End
 End
@@ -196,6 +426,7 @@ End
 #tag WindowCode
 	#tag Method, Flags = &h0
 		Sub Constructor(component as ComponentModel)
+		  Super.Constructor
 		  Self.MyComponent = component
 		  Self.Slider1.MaximumValue = component.MaxValue
 		End Sub
@@ -214,6 +445,9 @@ End
 		  
 		  lbValue.Text = "ist: " + Self.MyComponent.CurrentValue.AsString + " " + Self.MyComponent.DisplayUnit
 		  lbMaxValue.Text = "max: " + Str(Self.MyComponent.MaxValue)  + " " + Self.MyComponent.DisplayUnit
+		  lbMin.Text = Str(Self.MyComponent.MinValue, "0")
+		  lbMax.Text = Str(Self.MyComponent.MaxValue, "0")
+		  lbMiddle.Text = Str((Self.MyComponent.MaxValue + Self.MyComponent.MinValue) / 2, "0")
 		  
 		  Slider1.Value = Self.MyComponent.CurrentValue
 		  
@@ -236,8 +470,7 @@ End
 #tag Events btnInfo
 	#tag Event
 		Sub Pressed()
-		  Var container As New ComponentInfoChartContainer
-		  container.Render(MyComponent)
+		  Var container As New ComponentInfoChartContainer(MyComponent)
 		  container.ShowPopover(Me)
 		End Sub
 	#tag EndEvent

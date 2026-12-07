@@ -52,41 +52,6 @@ public class CacheService(
         logger.LogInformation($"CacheService reinitialized for {_knownComponents.Count} components and {_knownCounters.Count} counters.");
     }
 
-    private void InitLastPayloadValueCache()
-    {
-        using var dbContext = dbContextFactory.CreateDbContext();
-        _lastPayloadValueCache = dbContext
-            .ComponentsView
-            .AsNoTracking()
-            .Select(c => new PayloadLastValueCache()
-            {
-                HardwareId = c.HardwareId,
-                LastPayload = c.LastPayload ?? string.Empty,
-                LastChangedTs = c.LastReceivedTs ?? DateTime.MinValue,
-            })
-            .ToList();
-    }
-    
-    private void InitCounterCache()
-    {
-        using var dbContext = dbContextFactory.CreateDbContext();
-        _knownCounters = dbContext
-            .Counters
-            .AsNoTracking()
-            .ToList();
-    }
-
-    private void InitComponentCache()
-    {
-        using var dbContext = dbContextFactory.CreateDbContext();
-        _knownComponents = dbContext
-            .Components
-            .AsNoTracking()
-            .Include((c => c.Station))
-            .Where(c => c.Removed == false && c.Station.Removed == false)
-            .ToList();
-    }
-
     public Component? GetComponent(MqttPayload payload)
     {
         return _knownComponents
@@ -159,5 +124,40 @@ public class CacheService(
     public PayloadLastValueCache? GetLastPayloadValueCacheByHardwareId(string hardwareId)
     {
         return _lastPayloadValueCache.FirstOrDefault(c => c.HardwareId == hardwareId);
+    }
+    
+    private void InitLastPayloadValueCache()
+    {
+        using var dbContext = dbContextFactory.CreateDbContext();
+        _lastPayloadValueCache = dbContext
+            .ComponentsLast
+            .AsNoTracking()
+            .Select(c => new PayloadLastValueCache()
+            {
+                HardwareId = c.HardwareId,
+                LastPayload = c.LastPayload ?? string.Empty,
+                LastChangedTs = c.LastReceivedTs ?? DateTime.MinValue,
+            })
+            .ToList();
+    }
+    
+    private void InitCounterCache()
+    {
+        using var dbContext = dbContextFactory.CreateDbContext();
+        _knownCounters = dbContext
+            .Counters
+            .AsNoTracking()
+            .ToList();
+    }
+
+    private void InitComponentCache()
+    {
+        using var dbContext = dbContextFactory.CreateDbContext();
+        _knownComponents = dbContext
+            .Components
+            .AsNoTracking()
+            .Include((c => c.Station))
+            .Where(c => c.Removed == false && c.Station.Removed == false)
+            .ToList();
     }
 }

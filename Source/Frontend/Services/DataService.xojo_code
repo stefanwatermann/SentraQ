@@ -5,14 +5,14 @@ Protected Class DataService
 		  Var apiClient As New BackendApiControllerClient
 		  Var data As New JSONItem
 		  data.Value("user") = user
-		  var response as string = apiClient.Post("station/" + stationUid + "/clearAlert", data)
+		  Var response As String = apiClient.Post("station/" + stationUid + "/clearAlert", data)
 		End Sub
 	#tag EndMethod
 
 	#tag Method, Flags = &h0
 		Sub Constructor()
-		  AsyncStationsLockCritical = New CriticalSection
-		  AsyncStationsLockCritical.Type = Thread.Types.Preemptive
+		  Self.CacheUpdateLock = New Semaphore(1)
+		  self.CacheUpdateLock.Type = self.AsyncDataReloadThreadType
 		End Sub
 	#tag EndMethod
 
@@ -94,8 +94,10 @@ Protected Class DataService
 		Function GetBackendStatusInfo() As BackendStatusInfo
 		  Var apiClient As New BackendApiControllerClient
 		  Var response As String = apiClient.Get("status")
+		  
 		  Var statusInfo As New BackendStatusInfo
 		  UserModel.FromJson(response, statusInfo)
+		  
 		  Return statusInfo
 		End Function
 	#tag EndMethod
@@ -153,8 +155,9 @@ Protected Class DataService
 		End Function
 	#tag EndMethod
 
-	#tag Method, Flags = &h21
-		Private Function GetComponentsLast() As Variant()
+	#tag Method, Flags = &h0
+		Function GetComponentsLast() As Variant()
+		  Log.Debug(CurrentMethodName)
 		  Var apiClient As New BackendApiControllerClient
 		  Var r As String = apiClient.Get("/components/last")
 		  return ParseJSON(r)
@@ -190,6 +193,7 @@ Protected Class DataService
 
 	#tag Method, Flags = &h21
 		Private Function GetStations() As Variant()
+		  Log.Debug(CurrentMethodName)
 		  Var apiClient As New BackendApiControllerClient
 		  Var r As String = apiClient.Get("station")
 		  return ParseJSON(r)
@@ -245,10 +249,9 @@ Protected Class DataService
 
 	#tag Method, Flags = &h0
 		Sub ReadAndCacheStationsAndComponents(withClear as Boolean = false, doAsync as boolean = false)
-		  If doAsync Then
-		    MyProfiler.Start("DataReloadAsync")
-		    AsyncClearCache = withClear
-		    Thread.StartMethod(AddressOf ReadStationsAndComponentsForAsync, Thread.Types.Preemptive, AddressOf UpdateStationsCacheForAsync)
+		  If doAsync then
+		    // async
+		    Thread.StartMethod(AddressOf Self.ReadStationsAndComponentsForAsync, withClear, Self.AsyncDataReloadThreadType, AddressOf Self.UpdateStationsCacheForAsync)
 		  Else
 		    MyProfiler.Start("DataReload")
 		    Var stations() As Variant = GetStations()
@@ -280,6 +283,7 @@ Protected Class DataService
 		Sub ReadStation(stationUid as string)
 		  Var apiClient As New BackendApiControllerClient
 		  Var response As String = apiClient.Get("station/" + stationUid)
+		  
 		  If response.Length > 0 Then
 		    Var s As StationModel = GetCachedStationByUid(stationUid)
 		    StationModel.FromJson(response, s)
@@ -288,12 +292,21 @@ Protected Class DataService
 	#tag EndMethod
 
 	#tag Method, Flags = &h21
-		Private Function ReadStationsAndComponentsForAsync() As Variant
-		  // gets stations and components from backend-api
-		  // used for async calls to backend
-		  AsyncStations = GetStations()
-		  AsyncComponents = GetComponentsLast()
-		  return 0
+		Private Function ReadStationsAndComponentsForAsync(value as Variant) As Variant
+		  MyProfiler.Start("DataReloadAsync")
+		  
+		  Var d As New Dictionary
+		  
+		  Try
+		    d.Value("withClear") = value.BooleanValue
+		    d.Value("stations") = self.GetStations()
+		    d.value("components") = self.GetComponentsLast()
+		    Log.Debug("done.", CurrentMethodName)
+		  Catch e As RuntimeException
+		    Log.Error("Reading Stations and Components failed during an async process.", e, CurrentMethodName)
+		  Finally
+		    Return d
+		  End
 		End Function
 	#tag EndMethod
 
@@ -315,7 +328,7 @@ Protected Class DataService
 	#tag Method, Flags = &h0
 		Sub SetMaintenanceMode(station as stationModel, start as boolean, executingLogin as string)
 		  Var apiClient As New BackendApiControllerClient
-		  Var response As String = apiClient.Post("station/" + station.Uid + "/" + if(start, "startMaintenance", "endMaintenance"), nil, executingLogin)
+		  Var response As String = apiClient.Post("station/" + station.Uid + "/" + If(start, "startMaintenance", "endMaintenance"), Nil, executingLogin)
 		End Sub
 	#tag EndMethod
 
@@ -368,7 +381,11 @@ Protected Class DataService
 
 	#tag Method, Flags = &h21
 		Private Sub UpdateStationsCache(stations() as Variant, components() as Variant, withClear as Boolean)
-		  try
+		  Try
+		    Self.CacheUpdateLock.Signal
+		    
+		    Log.Debug(Str(stations.Count) + " Stations and " + Str(components.Count) + " Components loaded from backend. Now updating cache with clear=" + Str(withClear), CurrentMethodName)
+		    
 		    If withClear Then
 		      Self.Stations.RemoveAll
 		    End
@@ -402,8 +419,11 @@ Protected Class DataService
 		    
 		    Log.Debug(Str(Self.Stations.Count) + " stations in cache.")
 		    
-		  Catch err As RuntimeException
-		    Log.Error("Failed to update stations in cache: " + str(err.ErrorNumber) + " - " + err.Message + " - " + string.FromArray(err.Stack, "; "), CurrentMethodName)
+		  Catch e As RuntimeException
+		    Log.Error("Failed to update stations in cache.", e, CurrentMethodName)
+		    
+		  Finally
+		    Self.CacheUpdateLock.Release
 		    
 		  end
 		End Sub
@@ -411,16 +431,18 @@ Protected Class DataService
 
 	#tag Method, Flags = &h21
 		Private Sub UpdateStationsCacheForAsync(value as variant)
+		  Log.Debug("ENTER", CurrentMethodName)
 		  try
-		    AsyncStationsLockCritical.Enter
-		    
-		    UpdateStationsCache(AsyncStations, AsyncComponents, AsyncClearCache)
-		    
-		    MyProfiler.Stop("DataReloadAsync")
-		    Log.Info("Station cache reinitialized with " + Str(Stations.Count) + " stations and " + Str(AsyncComponents.Count) + " components.", CurrentMethodName)
-		    
+		    Var d As Dictionary = value
+		    Var stations() As Variant = d.Value("stations")
+		    Var components() As Variant = d.Value("components")
+		    Var withClear As Boolean = d.Value("withClear").BooleanValue
+		    self.UpdateStationsCache(stations, components, withClear)
+		  Catch e As RuntimeException
+		    Log.Error("Updating Stations and Components failed during an async process.", e, CurrentMethodName)
 		  Finally
-		    AsyncStationsLockCritical.Leave
+		    MyProfiler.Stop("DataReloadAsync")
+		    Log.Debug("LEAVE", CurrentMethodName)
 		  end
 		End Sub
 	#tag EndMethod
@@ -428,21 +450,21 @@ Protected Class DataService
 	#tag Method, Flags = &h0
 		Sub UserLoggedOn(login as string, methode as string)
 		  Var apiClient As New BackendApiControllerClient
-		  Var response As String = apiClient.Post("user/loggedOn/" + methode + "/" + login, nil)
+		  Var response As String = apiClient.Post("user/loggedOn/" + methode + "/" + login, Nil)
 		End Sub
 	#tag EndMethod
 
 	#tag Method, Flags = &h0
 		Sub UserRequestPasskey(login as string)
 		  Var apiClient As New BackendApiControllerClient
-		  Var response As String = apiClient.Post("user/requestPasskey/" + login, nil)
+		  Var response As String = apiClient.Post("user/requestPasskey/" + login, Nil)
 		End Sub
 	#tag EndMethod
 
 	#tag Method, Flags = &h0
 		Sub UserRequestPasswordReset(login as string)
 		  Var apiClient As New BackendApiControllerClient
-		  Var response As String = apiClient.Post("user/requestPasswordReset/" + login, nil)
+		  Var response As String = apiClient.Post("user/requestPasswordReset/" + login, Nil)
 		End Sub
 	#tag EndMethod
 
@@ -465,20 +487,22 @@ Protected Class DataService
 	#tag EndMethod
 
 
-	#tag Property, Flags = &h21
-		Private AsyncClearCache As Boolean
-	#tag EndProperty
+	#tag ComputedProperty, Flags = &h21
+		#tag Getter
+			Get
+			  Var a As Boolean = App.ConfigValue("DataReload.Preemtive", False).BooleanValue
+			  If a Then
+			    Return Thread.Types.Preemptive
+			  Else
+			    Return Thread.Types.Cooperative
+			  end
+			End Get
+		#tag EndGetter
+		Private AsyncDataReloadThreadType As Thread.Types
+	#tag EndComputedProperty
 
 	#tag Property, Flags = &h21
-		Private AsyncComponents() As Variant
-	#tag EndProperty
-
-	#tag Property, Flags = &h21
-		Private AsyncStations() As Variant
-	#tag EndProperty
-
-	#tag Property, Flags = &h21
-		Private AsyncStationsLockCritical As CriticalSection
+		Private CacheUpdateLock As Semaphore
 	#tag EndProperty
 
 	#tag Property, Flags = &h0

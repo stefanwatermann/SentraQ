@@ -14,7 +14,7 @@ public class Component
     [Key]
     public long Id { get; init; }
     
-    public long StationId { get; init; }
+    public long StationId { get; set; }
     
     [ForeignKey("StationId")]
     public Station Station { get; init; }

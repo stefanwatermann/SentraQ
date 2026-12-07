@@ -1,5 +1,5 @@
 #tag Module
- Attributes ( "@Version" = "1.0.1", "@Copyright" = "watermann-it.de", "@Guid" = "AA1C8547-E9DE-4408-95A4-820372E3EC79", "@Author" = "Stefan Watermann", "@Description" = "Extensions to string, without BeginsWith, EndWith and Contains." ) Protected Module StringUtils2
+ Attributes ( "@Version" = "1.0.2", "@Copyright" = "watermann-it.de", "@Guid" = "AA1C8547-E9DE-4408-95A4-820372E3EC79", "@Author" = "Stefan Watermann", "@Description" = "Extensions to string, without BeginsWith, EndWith and Contains." ) Protected Module StringUtils2
 	#tag Method, Flags = &h0
 		Sub AddLine(extends s() as string, line as string)
 		  s.Add(line + EndOfLine)
@@ -79,6 +79,20 @@
 		    Redim c(length - s.Length)
 		    Return s + Join(c, " ")
 		  End
+		End Function
+	#tag EndMethod
+
+	#tag Method, Flags = &h0
+		Function Sanitize(extends s as string, maxLength as Integer = 1000) As string
+		  Var sanitized As String = s.Trim.Left(maxLength)
+		  
+		  Var rx As New RegEx
+		  rx.SearchPattern = "[^a-zA-Z0-9äöüÄÖÜß .,_@$%\+\-]"
+		  rx.ReplacementPattern = ""
+		  rx.Options.ReplaceAllMatches = True
+		  
+		  Return rx.Replace(sanitized).Trim
+		  
 		End Function
 	#tag EndMethod
 

@@ -33,7 +33,6 @@ Begin LobBase.LobWebPage PageStationView
    _ImplicitInstance=   False
    _mDesignHeight  =   0
    _mDesignWidth   =   0
-   _mName          =   ""
    _mPanelIndex    =   -1
    Begin WebRectangle leftPanel
       BorderColor     =   &c000000FF
@@ -65,7 +64,7 @@ Begin LobBase.LobWebPage PageStationView
       Tooltip         =   ""
       Top             =   80
       Visible         =   True
-      Width           =   220
+      Width           =   240
       _mDesignHeight  =   0
       _mDesignWidth   =   0
       _mPanelIndex    =   -1
@@ -98,7 +97,7 @@ Begin LobBase.LobWebPage PageStationView
          Tooltip         =   ""
          Top             =   80
          Visible         =   True
-         Width           =   220
+         Width           =   240
          _mDesignHeight  =   0
          _mDesignWidth   =   0
          _mPanelIndex    =   -1
@@ -114,7 +113,7 @@ Begin LobBase.LobWebPage PageStationView
          Height          =   30
          Index           =   -2147483648
          Indicator       =   0
-         Left            =   15
+         Left            =   30
          LockBottom      =   True
          LockedInPosition=   True
          LockHorizontal  =   False
@@ -132,7 +131,7 @@ Begin LobBase.LobWebPage PageStationView
          Tooltip         =   ""
          Top             =   560
          Visible         =   True
-         Width           =   150
+         Width           =   160
          _mPanelIndex    =   -1
       End
    End
@@ -146,7 +145,7 @@ Begin LobBase.LobWebPage PageStationView
       Indicator       =   0
       LayoutDirection =   0
       LayoutType      =   0
-      Left            =   220
+      Left            =   240
       LockBottom      =   True
       LockedInPosition=   True
       LockHorizontal  =   False
@@ -163,7 +162,7 @@ Begin LobBase.LobWebPage PageStationView
       Tooltip         =   ""
       Top             =   80
       Visible         =   True
-      Width           =   580
+      Width           =   560
       _mDesignHeight  =   0
       _mDesignWidth   =   0
       _mPanelIndex    =   -1
@@ -341,8 +340,10 @@ End
 #tag WindowCode
 	#tag Event
 		Sub Opening()
-		  Log.Debug(CurrentMethodName)
 		  RefreshDataTimer.Period = App.ConfigValue("FrontendRefresh.PeriodSec", 5).IntegerValue * 1000
+		  leftPanel.Width = kStationListMaxWidth
+		  StationListContainer1.Width = kStationListMaxWidth
+		  StationViewContainer1.Left = kStationListMaxWidth
 		End Sub
 	#tag EndEvent
 
@@ -398,7 +399,7 @@ End
 	#tag EndMethod
 
 
-	#tag Constant, Name = kStationListMaxWidth, Type = Double, Dynamic = False, Default = \"220", Scope = Private
+	#tag Constant, Name = kStationListMaxWidth, Type = Double, Dynamic = False, Default = \"240", Scope = Private
 	#tag EndConstant
 
 	#tag Constant, Name = kStationListMinWidth, Type = Double, Dynamic = False, Default = \"53", Scope = Private
@@ -461,7 +462,7 @@ End
 #tag Events RefreshDataTimer
 	#tag Event
 		Sub Run()
-		  Log.Debug(CurrentMethodName, CurrentMethodName)
+		  log.Debug("PageStationView refresh-timer executed.", Session.SecureSessionId)
 		  StationListContainer1.RefreshData
 		  StationViewContainer1.RefreshData
 		End Sub
@@ -477,7 +478,7 @@ End
 #tag Events DialogRunExport1
 	#tag Event
 		Sub ExportDataReady(data as MemoryBlock)
-		  me.Visible = false
+		  me.Hide
 		  Log.Info("Export data received, now showing download dialog.", CurrentMethodName)
 		  DialogExportDownload1.Show(data)
 		End Sub

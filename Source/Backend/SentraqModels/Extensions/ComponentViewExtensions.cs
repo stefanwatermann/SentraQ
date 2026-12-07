@@ -10,7 +10,7 @@ namespace SentraqModels.Extensions;
 
 public static class ComponentViewExtensions
 {
-    public static string? AdjustedPayload(this ComponentView cv)
+    public static string? AdjustedPayload(this ComponentLast cv)
     {
         return AdjustmentFunctionCalculator.Calc(cv.AdjustmentFunction, cv.LastPayload);
     }

@@ -78,7 +78,7 @@ Begin WebContainer SelectableStationListContainer
       CSSClasses      =   ""
       Default         =   False
       Enabled         =   True
-      Height          =   30
+      Height          =   26
       Index           =   -2147483648
       Indicator       =   0
       Left            =   10
@@ -95,7 +95,7 @@ Begin WebContainer SelectableStationListContainer
       TabIndex        =   1
       TabStop         =   True
       Tooltip         =   ""
-      Top             =   300
+      Top             =   304
       Visible         =   True
       Width           =   80
       _mPanelIndex    =   -1

@@ -22,6 +22,16 @@ Protected Module Log
 	#tag EndMethod
 
 	#tag Method, Flags = &h0
+		Sub Error(msg as string, err as RuntimeException, origin as string = "default")
+		  // error wird unabhängig vom LogLevel ausgegeben
+		  If err <> Nil Then
+		    msg = msg + " (#" + str(err.ErrorNumber) + ") " + err.Message + " - " + string.FromArray(err.Stack, "; ")
+		  end
+		  System.Log(System.LogLevelError, CreateMessage(msg, origin))
+		End Sub
+	#tag EndMethod
+
+	#tag Method, Flags = &h0
 		Sub Error(msg as string, origin as string = "default")
 		  // error wird unabhängig vom LogLevel ausgegeben
 		  System.Log(System.LogLevelError, CreateMessage(msg, origin))

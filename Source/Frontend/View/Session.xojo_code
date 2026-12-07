@@ -3,7 +3,7 @@ Protected Class Session
 Inherits WebSession
 #tag Session
   interruptmessage=Die Verbindung zum Server wird neu aufgebaut. Dr\xC3\xBCcken Sie F5\x2C falls die Verbindung nicht automatisch wiederhergestellt wird.
-  disconnectmessage=Die Verbindung zum Server ist abgebrochen\x2C Sie wurden von der Anwendung getrennt. Bitte pr\xC3\xBCfen Sie Ihre Internetverbindung.
+  disconnectmessage=Die Verbindung zum Server ist unterbrochen\x2C Sie wurden von der Anwendung getrennt. Bitte pr\xC3\xBCfen Sie Ihre Internetverbindung.
   confirmmessage=
   AllowTabOrderWrap=True
   ColorMode=1
@@ -45,19 +45,35 @@ Inherits WebSession
 		Sub PreparingSession(ByRef HTMLHeader As String)
 		  Log.Debug(CurrentMethodName, Session.SecureSessionId)
 		  
+		  // set experimental features
+		  Self.SendEventsInBatches = App.ConfigValue("Session.SendEventsInBatches", False).BooleanValue
+		  
 		  ResetExecutionTime
 		End Sub
 	#tag EndEvent
 
 	#tag Event
 		Function UnhandledException(error As RuntimeException) As Boolean
-		  return ShowUnhandledSessionError(error)
+		  Log.Error("Unhandled error catched.", error, CurrentMethodName)
+		  
+		  If session.CurrentPage <> Nil Then
+		    var ep as new ErrorPopupContainer("Es ist ein Fehler aufgetreten.", error)
+		    ep.ShowPopover(session.CurrentPage, WebContainer.DisplaySides.Bottom, session.CurrentPage.Width / 2, session.CurrentPage.Height - ep.Height / 2)
+		  Else
+		    call ShowUnhandledSessionError(error)
+		  End
+		  
+		  return true
 		End Function
 	#tag EndEvent
 
 	#tag Event
 		Sub UserDisconnected()
-		  Log.Info("User disconnected. User: " + Self.Authenticator.CurrentUserName + ", Remote-Address: " + Self.RemoteAddress, Self.SecureSessionId)
+		  var username as string = "not available"
+		  If Self.Authenticator <> Nil Then
+		    username = Self.Authenticator.CurrentUserName
+		  end
+		  Log.Info("User disconnected. User: " + username+ ", Remote-Address: " + Self.RemoteAddress, Self.SecureSessionId)
 		  
 		  // remove userSession
 		  App.RemoveUserSession(Self.SecureSessionId)
@@ -138,12 +154,6 @@ Inherits WebSession
 		  Self.PageHandler.RegisterPage(PageSupportInfo, "support")
 		  Self.PageHandler.RegisterPage(PageTables, "tables")
 		  Self.PageHandler.RegisterPage(PageSyslog, "syslog")
-		End Sub
-	#tag EndMethod
-
-	#tag Method, Flags = &h21
-		Private Sub InitServices()
-		  
 		End Sub
 	#tag EndMethod
 
@@ -247,9 +257,6 @@ Inherits WebSession
 		  // Init Authentication 
 		  InitAuthentiation()
 		  
-		  // init all services
-		  InitServices
-		  
 		  // Init Web-Pages Handler
 		  InitPageHandler()
 		  
@@ -314,6 +321,10 @@ Inherits WebSession
 		#tag EndGetter
 		Locale As Locale
 	#tag EndComputedProperty
+
+	#tag Property, Flags = &h21
+		Private mErrorPopup As ErrorPopupContainer
+	#tag EndProperty
 
 	#tag Property, Flags = &h21
 		Private PageHandler As LobBase.LobWebPageHandler
@@ -386,6 +397,14 @@ Inherits WebSession
 
 
 	#tag ViewBehavior
+		#tag ViewProperty
+			Name="_MustCleanupControls"
+			Visible=false
+			Group="Behavior"
+			InitialValue="False"
+			Type="Boolean"
+			EditorType=""
+		#tag EndViewProperty
 		#tag ViewProperty
 			Name="Title"
 			Visible=false

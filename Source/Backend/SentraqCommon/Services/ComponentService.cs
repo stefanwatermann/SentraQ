@@ -25,12 +25,12 @@ public class ComponentService(
     UserService userService,
     IDbContextFactory<DatabaseContext> dbContextFactory)
 {
-    public IEnumerable<ComponentView> GetComponentsView(string stationUid)
+    public IEnumerable<ComponentLast> GetComponentsView(string stationUid)
     {
         using var dbContext = dbContextFactory.CreateDbContext();
         
         var components = dbContext
-            .ComponentsView
+            .ComponentsLast
             .Include(c => c.Station)
             .Where(c => c.Station.Uid == stationUid)
             .OrderBy(c => c.DisplayOrder)
@@ -83,6 +83,7 @@ public class ComponentService(
             existing.Type = component.Type;
             existing.Visible = component.Visible;
             existing.ForwardToHardwareId = component.ForwardToHardwareId;
+            existing.StationId = component.StationId;
         }
         else
         {
